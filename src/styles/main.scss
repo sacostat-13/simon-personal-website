@@ -319,7 +319,11 @@ header,.prog,footer{flex:none}
 .book.closed .cover .front{
   box-shadow:var(--hinge),
     2px 2px 0 -2px #fbf5e6,3px 3px 0 -2px #ddd1b4,4px 4px 0 -2px #f7f0de,5px 5px 0 -2px #d8cbaa,6px 6px 0 -2px #f4ecd8,7px 7px 0 -2px #cfc19e,
-    9px 9px 0 0 #c93c51}
+    0 9px 0 0 #c93c51,9px 9px 0 0 #c93c51}
+/* the spine wraps round the bottom of the page block, joining front and back boards */
+.cover::after{content:"";position:absolute;left:0;bottom:-9px;width:20px;height:10px;border-radius:0 0 3px 6px;pointer-events:none;
+  background:linear-gradient(90deg,#c0384c 0,#d94659 10px,#e86a7a 14px,#c93c51 18px);opacity:0;transition:opacity .2s}
+.book.closed .cover::after{opacity:1}
 .cover .front::before{content:"";position:absolute;inset:14px 14px 14px 32px;border:1.5px solid rgba(255,255,255,.25);border-radius:4px 10px 10px 4px;pointer-events:none}
 .cover .front>*{position:relative}
 
