@@ -124,6 +124,14 @@ export default function App() {
     setTimeout(() => { phaseRef.current = 'open'; setPhase('open'); }, 1300);
   }, [mobile, show, still]);
 
+  /* The whole cover opens the book, not only its button, so a click that
+     lands a few pixels off (the cover tilts on hover) still works. */
+  const startReading = () => {
+    if (phaseRef.current !== 'closed') return;
+    setHash('begin', true);
+    openBook('begin');
+  };
+
   /* routing on the hash */
   useEffect(() => {
     const start = hashKey();
@@ -240,7 +248,7 @@ export default function App() {
           {leaf}
           {phase !== 'open' && (
             <div className="cover" style={coverH ? { height: coverH } : null}>
-              <div className="face front">
+              <div className="face front" onClick={e => { if (!e.target.closest('.hurry')) startReading(); }}>
                 <div>
                   <small>{t.coverSmall}</small>
                   <h1>{t.coverTitle}</h1>
@@ -248,10 +256,10 @@ export default function App() {
                   <ul className="facts-row">{t.facts.map(f => <li key={f}>{f}</li>)}</ul>
                 </div>
                 <div className="cover-actions">
-                <button className="open-btn" onClick={() => { setHash('begin', true); openBook('begin'); }}>
-                  {t.open} <span aria-hidden="true">{'\u2192'}</span>
+                <button type="button" className="open-btn">
+                  {t.open} <span className="arrow" aria-hidden="true">{'\u2192'}</span>
                 </button>
-                <button className="hurry" onClick={() => setSummary(true)}>{t.hurry}</button>
+                <button type="button" className="hurry" onClick={() => setSummary(true)}>{t.hurry}</button>
                 </div>
                 <div className="art" aria-hidden="true" dangerouslySetInnerHTML={{ __html: OBJ_ART.cover }} />
               </div>
@@ -278,7 +286,7 @@ export default function App() {
         <dl>{t.summary.rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         <div className="sheet-actions">
           <a className="open-btn dark" href={LINKEDIN} target="_blank" rel="noopener">{t.summary.contact}</a>
-          <button className="ghost" onClick={() => { setSummary(false); if (phaseRef.current === 'closed') { setHash('begin', true); openBook('begin'); } }}>{t.summary.start}</button>
+          <button className="ghost" onClick={() => { setSummary(false); startReading(); }}>{t.summary.start}</button>
         </div>
       </div>
       <div className={`toast${toast?.on ? ' on' : ''}`} role="status">
