@@ -188,12 +188,12 @@ export const PAGES = {
     en: { ch: 'Chapter 1', t: 'The desk at the edge of the map', lede: 'Every story starts somewhere. This one starts at a desk covered in sticky notes.',
       body: `<p>You push open a door and find a small room lit by two monitors. A man looks up from a sprint board and smiles.</p>
 <p class="q">\u201cAh, a visitor. I\u2019m Simon. I spent 10+ years building web products for global brands. These days I\u2019ve moved from writing the code to running the process around it, so the code actually ships.\u201d</p>
-<p>Behind him are four doors, each with a hand-written label.</p>`,
+<p>Behind him there is a single door, with a hand-written label: \u201cafter hours\u201d.</p>`,
       c: ['Ask what he does today', 'Ask how a support agent became an engineering leader', 'Try the door marked \u201cafter hours\u201d', 'Leave a note and slip out'] },
     es: { ch: 'Cap\u00edtulo 1', t: 'El escritorio al borde del mapa', lede: 'Toda historia empieza en alg\u00fan lugar. Esta empieza en un escritorio lleno de post-its.',
       body: `<p>Empujas una puerta y encuentras un cuarto peque\u00f1o iluminado por dos monitores. Un hombre levanta la vista de un sprint board y sonr\u00ede.</p>
 <p class="q">\u201cAh, una visita. Soy Simon. Pas\u00e9 m\u00e1s de 10 a\u00f1os construyendo productos web para marcas globales. Hoy dej\u00e9 de escribir el c\u00f3digo para dirigir el proceso alrededor de \u00e9l, para que ese c\u00f3digo de verdad salga.\u201d</p>
-<p>Detr\u00e1s de \u00e9l hay cuatro puertas, cada una con una etiqueta escrita a mano.</p>`,
+<p>Detr\u00e1s de \u00e9l hay una sola puerta, con una etiqueta escrita a mano: \u201cdespu\u00e9s de horas\u201d.</p>`,
       c: ['Preguntarle a qu\u00e9 se dedica hoy', 'Preguntar c\u00f3mo un agente de soporte termin\u00f3 liderando ingenier\u00eda', 'Probar la puerta que dice \u201cdespu\u00e9s de horas\u201d', 'Dejar una nota y salir sin hacer ruido'] } },
 
   now: { art: 'twin', item: 'twin', go: ['delivery', 'toolkit', 'origins'],

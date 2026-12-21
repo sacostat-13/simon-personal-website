@@ -380,17 +380,21 @@ function buildRoom(scene, renderer) {
   tag(tv, 'tv');
 
   // cartridges
-  // cartridges: a small pile next to the TV, labels up, like any player's desk
-  const shellM = std({ color: '#8d8a93', roughness: .55 });
-  const shellDark = std({ color: '#5f5c66', roughness: .6 });
+  // games: a neat stack of cases next to the TV, spines facing the room
+  const caseShell = std({ color: '#1d1b24', roughness: .45 });
   STUDY.filter(o => o.kind === 'game').forEach((o, i) => {
     const g = new THREE.Group();
-    const label = std({ map: labelTex(renderer, o), roughness: .5 });
-    const c = box(.12, .022, .14, [shellM, shellM, label, shellM, shellM, shellM]); c.position.y = .011; g.add(c);
-    const end = box(.104, .018, .02, shellDark); end.position.set(0, .011, -.078); g.add(end); // the connector end
-    [-.045, .045].forEach(x => { const grip = box(.012, .024, .1, shellDark); grip.position.set(x * 1.18, .011, .005); g.add(grip); });
-    g.position.set(.02 + [0, .016, -.01][i], .785 + i * .0235, .17 + [0, -.014, .016][i]);
-    g.rotation.y = [-.25, .12, -.05][i];
+    const spine = std({ map: canvasTex(512, 64, (c, w, h) => {
+      c.fillStyle = '#15131b'; c.fillRect(0, 0, w, h);
+      c.fillStyle = o.c; c.fillRect(0, 0, 92, h); c.fillRect(0, h - 6, w, 6);
+      c.fillStyle = '#fff'; c.font = '800 30px Fraunces, Georgia, serif'; c.textBaseline = 'middle'; c.textAlign = 'center';
+      c.fillText(o.tag, 46, h / 2);
+      c.textAlign = 'left'; c.font = '700 30px Literata, Georgia, serif'; c.fillText(o.en[0].toUpperCase(), 116, h / 2 + 1);
+    }, renderer), roughness: .4 });
+    const cover = std({ map: labelTex(renderer, o), roughness: .4 });
+    const c = box(.13, .017, .18, [caseShell, caseShell, cover, caseShell, spine, caseShell]); c.position.y = .0085; g.add(c);
+    g.position.set(.04 + [0, .002, -.002][i], .785 + i * .0175, .12);
+    g.rotation.y = [-.02, .015, -.01][i];
     desk.add(g); tag(g, o.id);
   });
 
@@ -761,7 +765,6 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
         const o = byId(id), isSel = id === api.current.selected;
         const hp = g.userData.home;
         if (o.kind === 'book') g.position.z += ((hp.z + (isSel ? .12 : id === hovered ? .03 : 0)) - g.position.z) * Math.min(1, dt * 8);
-        if (o.kind === 'game') g.position.y += ((hp.y + (isSel ? .03 : 0)) - g.position.y) * Math.min(1, dt * 8);
         if (id === 'dragon') g.rotation.y = isSel && !still ? g.rotation.y + dt * .8 : g.rotation.y + (g.userData.homeRot.y - g.rotation.y) * Math.min(1, dt * 3);
         if (id === 'gamebook') g.rotation.x = (isSel ? -.35 : 0);
       });

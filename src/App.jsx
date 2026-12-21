@@ -90,9 +90,9 @@ export default function App() {
     curRef.current = k;
     setCur(k);
     const spread = x => x === 'nook' && isFull(stRef.current);
-    // a choice near the bottom of a long page: bring the top of the book back into view
-    const top = bookRef.current?.getBoundingClientRect().top;
-    if (prev && top < 0) window.scrollBy({ top: top - 12, behavior: still ? 'auto' : 'smooth' });
+    // every new page opens at its top (an instant jump: a smooth scroll gets
+    // cancelled on phones while the page turns and changes height)
+    if (prev && window.scrollY > 0) window.scrollTo(0, 0);
     if (prev && !still && !spread(k) && !spread(prev)) { busyRef.current = true; setRevealOn(false); setFlip({ prev, dir: dir || 'fwd' }); }
     else setRevealOn(true);
   }, [collect, still]);
