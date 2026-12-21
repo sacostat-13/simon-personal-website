@@ -295,3 +295,10 @@ footer a{color:#fff}
 .cover .art{flex:1;min-height:0}
 .cover .art svg{max-height:100%}
 header,.prog,footer{flex:none}
+.s3-card .roll.crit{color:#b8860b;text-shadow:0 0 18px rgba(255,207,77,.6)}
+.s3-card .roll.fail{color:#7a2e3a}
+.s3-card .roll.crit,.s3-card .roll.fail{font-size:19px;line-height:1.25}
+.s3-ufo{position:absolute;left:50%;bottom:150px;margin:0;transform:translate(-50%,8px);font:italic 700 clamp(20px,3vw,32px)/1.2 Fraunces,serif;color:#b9ffd2;text-shadow:0 0 24px rgba(98,255,155,.7),0 2px 8px rgba(0,0,0,.6);opacity:0;transition:opacity 1.2s ease,transform 1.2s ease;pointer-events:none;white-space:nowrap}
+.s3-ufo.on{opacity:1;transform:translate(-50%,0);transition-delay:2.6s}
+@media(prefers-reduced-motion:reduce){.s3-ufo{transition:none}}
+@media(max-width:600px){.s3-ufo{bottom:200px;font-size:19px}}
