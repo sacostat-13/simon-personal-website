@@ -739,6 +739,8 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
       (Array.isArray(m.material) ? m.material : [m.material]).forEach(mat => { mat.emissive?.set('#ffcf4d'); mat.emissiveIntensity = v; });
     });
     const glowLevel = {};
+    const touch = matchMedia('(hover: none)').matches;
+    const hintPhase = Object.fromEntries(Object.keys(objects).map((id, i) => [id, i * .7]));
 
     // loop
     let raf, last = performance.now(), visible = true, tvAcc = 0;
@@ -759,7 +761,9 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
       dustMat.opacity = .55 * lampLevel;
 
       Object.entries(objects).forEach(([id, g]) => {
-        const want = id === hovered ? .22 : id === api.current.selected ? .1 : 0;
+        // on touch screens nothing can be hovered, so things not found yet breathe softly
+        const hint = touch && !(stRef.current.study || []).includes(id) ? (still ? .09 : .065 + .065 * Math.sin(now / 380 + hintPhase[id])) : 0;
+        const want = id === hovered ? .22 : id === api.current.selected ? .1 : hint;
         glowLevel[id] = (glowLevel[id] || 0) + (want - (glowLevel[id] || 0)) * Math.min(1, dt * 10);
         setGlow(g, glowLevel[id]);
         const o = byId(id), isSel = id === api.current.selected;
@@ -844,7 +848,7 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
       </div>
       <p className={`s3-ufo${ufo ? ' on' : ''}`} aria-live="polite">{ufo ? (lang === 'es' ? 'La verdad est\u00e1 ah\u00ed afuera.' : 'The truth is out there.') : ''}</p>
       <div className={`s3-card${s ? ' on' : ''}`} aria-live="polite" key={sel || 'none'}>
-        {s ? <><b>{s[lang][0]}</b><span>{text}</span>{s.id === 'd20' && roll && <strong className={`roll${roll === 1 ? ' fail' : roll === 20 ? ' crit' : ''}`}>{s.roll[lang]} {roll}{roll === 20 ? '!' : '.'}{roll === 1 && <> {s.crit.fail[lang]}</>}{roll === 20 && <> {s.crit.win[lang]}</>}</strong>}{all && <em>{t.studyAll}</em>}</> : <span>{t.studyHint}</span>}
+        {s ? <><b>{s[lang][0]}</b><span>{text}</span>{s.id === 'd20' && roll && <strong className={`roll${roll === 1 ? ' fail' : roll === 20 ? ' crit' : ''}`}>{s.roll[lang]} {roll}{roll === 20 ? '!' : '.'}{roll === 1 && <> {s.crit.fail[lang]}</>}{roll === 20 && <> {s.crit.win[lang]}</>}</strong>}{all && <em>{t.studyAll}</em>}</> : <span>{matchMedia('(hover: none)').matches ? t.studyHintTouch : t.studyHint}</span>}
       </div>
       <div className="s3-bar">
         <span className="s3-count">{t.studyCount} {seen.length}/{STUDY.length}</span>

@@ -59,7 +59,7 @@ export const UI = {
       ],
       start: 'Read the adventure instead', contact: 'Talk to Simon on LinkedIn \u2197', close: 'Close'
     },
-    pickTool: '\u2190 pick one', studyHint: 'Click anything in the room.', studyCount: 'Discovered', studyAll: 'You know Simon\u2019s study by heart now.', close: 'Close satchel', title: 'The Many Paths of Simon Acosta Torres'
+    pickTool: '\u2190 pick one', studyHint: 'Click anything in the room.', studyHintTouch: 'Tap anything in the room. Whatever glows is still waiting to be found.', studyCount: 'Discovered', studyAll: 'You know Simon\u2019s study by heart now.', close: 'Close satchel', title: 'The Many Paths of Simon Acosta Torres'
   },
   es: {
     coverSmall: 'Una aventura de carrera donde t\u00fa eliges',
@@ -98,7 +98,7 @@ export const UI = {
       ],
       start: 'Mejor leer la aventura', contact: 'Hablar con Simon en LinkedIn \u2197', close: 'Cerrar'
     },
-    pickTool: '\u2190 elige una', studyHint: 'Dale clic a cualquier cosa del cuarto.', studyCount: 'Descubiertos', studyAll: 'Ya te sabes de memoria el estudio de Simon.', close: 'Cerrar morral', title: 'Los muchos caminos de Simon Acosta Torres'
+    pickTool: '\u2190 elige una', studyHint: 'Dale clic a cualquier cosa del cuarto.', studyHintTouch: 'Toca cualquier cosa del cuarto. Lo que brilla todav\u00eda no lo has descubierto.', studyCount: 'Descubiertos', studyAll: 'Ya te sabes de memoria el estudio de Simon.', close: 'Cerrar morral', title: 'Los muchos caminos de Simon Acosta Torres'
   }
 };
 
