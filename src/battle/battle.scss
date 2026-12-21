@@ -76,3 +76,13 @@
 @media(max-width:340px){.bt-party em{display:none}}
 @media(max-width:380px){.bt-cmd .l{font-size:14px;white-space:nowrap}.bt-cmd .l em{margin-left:4px;font-size:10px}}
 @media(max-height:500px){.study3d:has(.battle){min-height:0;height:96svh}} /* phones held sideways */
+
+/* the invitation to play, floating over the TV in the study */
+.s3-play{position:absolute;left:0;top:0;z-index:2;opacity:0}
+.study3d.ready .s3-play{opacity:1;transition:opacity .4s ease .6s}
+.s3-play button{position:relative;display:flex;align-items:center;gap:8px;min-height:44px;margin-bottom:12px;padding:0 16px;border:2px solid #fff;border-radius:999px;background:#ffcf4d;color:#1d1838;font:700 15px/1 Literata,Georgia,serif;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.45);animation:playBob 2.2s ease-in-out infinite;transition:background .15s}
+.s3-play button::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-7px;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
+.s3-play i{border:6px solid transparent;border-left:10px solid currentColor;border-right:0}
+.s3-play button:active{background:#ffe08a}
+@media(hover:hover){.s3-play button:hover{background:#ffe08a}}
+@keyframes playBob{50%{transform:translateY(-5px)}}

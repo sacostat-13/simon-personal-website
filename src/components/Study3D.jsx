@@ -503,6 +503,7 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
   const canvasRef = useRef(null);
   const wrapRef = useRef(null);
   const tipRef = useRef(null);
+  const playRef = useRef(null);
   const api = useRef({});
   const [sel, setSel] = useState(null);
   const [hover, setHover] = useState(null);
@@ -767,6 +768,7 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
     const hintPhase = Object.fromEntries(Object.keys(objects).map((id, i) => [id, i * .7]));
 
     // loop
+    const playAt = new THREE.Vector3();
     let raf, last = performance.now(), visible = true, tvAcc = 0;
     const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; }); io.observe(wrap);
     const tick = now => {
@@ -838,6 +840,12 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
         }
       }
       renderer.render(scene, camera);
+      if (playRef.current) { // the play button floats just above the TV
+        objects.tv.localToWorld(playAt.set(-.02, .53, .2)).project(camera);
+        const w = wrap.clientWidth, half = playRef.current.offsetWidth / 2 + 8;
+        const x = Math.max(half, Math.min(w - half, (playAt.x + 1) / 2 * w)), y = (1 - playAt.y) / 2 * wrap.clientHeight;
+        playRef.current.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+      }
     };
     raf = requestAnimationFrame(tick);
     setReady(true);
@@ -866,6 +874,11 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
       {battle === 'on' && <Battle lang={lang} still={still} onExit={endBattle} />}
       <canvas ref={canvasRef} aria-label={page.t} role="img" />
       <div className={`s3-tip${hover ? '' : ' hidden'}`} ref={tipRef} aria-hidden="true">{hover ? byId(hover)[lang][0] : ''}</div>
+      {!battle && (!s || s.id === 'tv') && (
+        <div className="s3-play" ref={playRef}>
+          <button onClick={() => select('tv')}><i aria-hidden="true" />{matchMedia('(hover: none)').matches ? t.playTouch : t.play}</button>
+        </div>
+      )}
       <div className="s3-head">
         <p className="chap">{page.ch}</p>
         <h2>{page.t}</h2>
