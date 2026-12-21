@@ -122,8 +122,8 @@ export const ITEMS = {
    kind: book (on the shelf), game (cartridge by the TV), or a named object. */
 export const STUDY = [
   { id: 'tv', kind: 'tv',
-    en: ['The old CRT', 'Video games, specifically RPGs. Long stories where your party and your choices matter. Try the cartridges next to it.'],
-    es: ['La tele vieja', 'Videojuegos, espec\u00edficamente los RPG. Historias largas donde tu party y tus decisiones importan. Prueba los cartuchos de al lado.'] },
+    en: ['The old CRT', 'Video games, specifically RPGs. Long stories where your party and your choices matter. Try the cartridges next to it, or tap the screen again to face the boss.'],
+    es: ['La tele vieja', 'Videojuegos, espec\u00edficamente los RPG. Historias largas donde tu party y tus decisiones importan. Prueba los cartuchos de al lado, o toca la pantalla otra vez para enfrentar al jefe.'] },
   { id: 'ct', kind: 'game', c: '#ff5a6e', tag: 'CT',
     en: ['Chrono Trigger', 'Time travel and many possible endings. A choose-your-own-adventure fan was always going to love this one.'],
     es: ['Chrono Trigger', 'Viajes en el tiempo y muchos finales posibles. Un fan de elige tu propia aventura iba a amarlo s\u00ed o s\u00ed.'] },
