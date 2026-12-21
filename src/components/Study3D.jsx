@@ -51,13 +51,38 @@ function spineTex(renderer, color, title) {
     g.fillText(title, 0, 2); g.restore();
   }, renderer);
 }
-function labelTex(renderer, color, tag) {
+/* Original pixel-art labels that hint at each game (not the official art). */
+export function drawGameArt(g, id, x, y, w, h, frame = 0) {
+  const px = (cx, cy, c, sw = 1, sh = 1) => { g.fillStyle = c; g.fillRect(x + cx * w / 32, y + cy * h / 32, (w / 32) * sw + .5, (h / 32) * sh + .5); };
+  if (id === 'ct') { // a time gate opening under a clock
+    g.fillStyle = '#10163d'; g.fillRect(x, y, w, h);
+    for (let i = 0; i < 18; i++) px((i * 7 + frame) % 32, (i * 11) % 14, '#8fb0ff');
+    for (let r = 9; r > 0; r -= 2) { g.strokeStyle = ['#4fc1c6', '#5b43d6', '#9be7ff', '#ffffff', '#4fc1c6'][r % 5]; g.lineWidth = w / 40; g.beginPath(); g.ellipse(x + w / 2, y + h * .62, (w / 32) * r * 1.2, (h / 32) * r * .55, (frame / 6) % 6.28, 0, 6.28); g.stroke(); }
+    g.fillStyle = '#ffcf4d'; g.beginPath(); g.arc(x + w / 2, y + h * .22, w * .16, 0, 6.28); g.fill();
+    g.strokeStyle = '#1d1838'; g.lineWidth = w / 50; g.beginPath(); g.moveTo(x + w / 2, y + h * .22); g.lineTo(x + w / 2, y + h * .13); g.moveTo(x + w / 2, y + h * .22); g.lineTo(x + w * .58, y + h * .25); g.stroke();
+    px(15, 22, '#ff5a6e', 2, 4); px(15, 20, '#ffcf4d', 2, 2);
+  } else if (id === 'xg') { // a giant mech against a red sky
+    const grd = g.createLinearGradient(0, y, 0, y + h); grd.addColorStop(0, '#2b0f2e'); grd.addColorStop(1, '#e8452c'); g.fillStyle = grd; g.fillRect(x, y, w, h);
+    g.fillStyle = '#fbe3a0'; g.beginPath(); g.arc(x + w * .72, y + h * .3, w * .14, 0, 6.28); g.fill();
+    const m = '#151022';
+    px(13, 6, m, 6, 5); px(12, 11, m, 8, 9); px(9, 11, m, 3, 8); px(20, 11, m, 3, 8); px(13, 20, m, 3, 9); px(17, 20, m, 3, 9); px(15, 8, '#4fc1c6', 2, 1);
+    px(0, 29, '#1a0f1f', 32, 3);
+  } else { // a castle under a big moon, an airship passing
+    g.fillStyle = '#1b2a5c'; g.fillRect(x, y, w, h);
+    g.fillStyle = '#fff6d8'; g.beginPath(); g.arc(x + w * .5, y + h * .38, w * .26, 0, 6.28); g.fill();
+    const c = '#0e1430';
+    px(6, 18, c, 20, 14); px(8, 12, c, 3, 6); px(21, 12, c, 3, 6); px(14, 9, c, 4, 9); px(15, 6, c, 2, 3);
+    px(9, 22, '#ffcf4d'); px(22, 22, '#ffcf4d'); px(16, 14, '#ffcf4d');
+    const ax = ((frame * .6) % 40) - 6; px(ax, 4, '#ff5a6e', 5, 2); px(ax + 1, 3, '#e9c46a', 3, 1);
+  }
+}
+function labelTex(renderer, o) {
   return canvasTex(128, 160, (g, w, h) => {
     g.fillStyle = '#2a2a33'; g.fillRect(0, 0, w, h);
-    g.fillStyle = color; g.fillRect(12, 24, w - 24, h - 48);
-    g.fillStyle = '#fff'; g.font = '800 54px Fraunces, Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(tag, w / 2, h / 2 + 2);
-    g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(12, 24, w - 24, 10);
+    g.fillStyle = o.c; g.fillRect(10, 12, w - 20, h - 24);
+    drawGameArt(g, o.id, 14, 16, w - 28, h - 64);
+    g.fillStyle = '#fff'; g.font = '800 26px Fraunces, Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(o.tag, w / 2, h - 28);
   }, renderer);
 }
 function gamebookTex(renderer) {
@@ -154,7 +179,7 @@ function buildRoom(scene, renderer) {
     }
   };
   fillShelf(levels[0], -.75, .72);
-  fillShelf(levels[1], -.75, -.05); fillShelf(levels[1], .25, .74);
+  fillShelf(levels[1], -.75, -.3); fillShelf(levels[1], .36, .74);
   fillShelf(levels[3], .05, .74);
 
   // the favourite books, eye level
@@ -171,19 +196,36 @@ function buildRoom(scene, renderer) {
   });
   fillShelf(levels[2], bx + .02, .74);
 
-  // dragon figurine on the shelf
+  // dragon figurine on the shelf (for Robin Hobb): a serpentine neck and tail
+  // made of overlapping spheres along curves, membrane wings and a round plinth
   const dragon = new THREE.Group();
-  const scale = std({ color: '#2a9d8f', roughness: .35, metalness: .55 });
-  const wingM = std({ color: '#5b43d6', roughness: .45, metalness: .3, side: THREE.DoubleSide });
-  const body = mesh(new THREE.SphereGeometry(.09, 24, 16), scale); body.scale.set(1.2, .9, .8); body.position.y = .1; dragon.add(body);
-  const neck = mesh(new THREE.CylinderGeometry(.03, .045, .16, 12), scale); neck.position.set(.08, .2, 0); neck.rotation.z = -.6; dragon.add(neck);
-  const head = mesh(new THREE.ConeGeometry(.045, .12, 12), scale); head.position.set(.15, .27, 0); head.rotation.z = -1.9; dragon.add(head);
-  const tail = mesh(new THREE.ConeGeometry(.035, .22, 12), scale); tail.position.set(-.15, .06, 0); tail.rotation.z = 1.9; dragon.add(tail);
-  const wingShape = new THREE.Shape(); wingShape.moveTo(0, 0); wingShape.lineTo(-.06, .2); wingShape.lineTo(-.2, .12); wingShape.lineTo(-.16, .04); wingShape.lineTo(0, 0);
-  [-1, 1].forEach(sd => { const w = mesh(new THREE.ShapeGeometry(wingShape), wingM); w.position.set(0, .14, sd * .05); w.rotation.y = sd * .5; dragon.add(w); });
-  [[-.05, .04], [.05, .04], [-.05, -.04], [.05, -.04]].forEach(([x, z]) => { const l = mesh(new THREE.CylinderGeometry(.015, .015, .06, 8), scale); l.position.set(x, .03, z); dragon.add(l); });
-  const plinth = box(.3, .03, .16, std({ color: '#1d1838', roughness: .4 })); plinth.position.y = .015; dragon.add(plinth);
-  dragon.position.set(.1, levels[1] + .02, .03); dragon.rotation.y = .4; shelf.add(dragon); tag(dragon, 'dragon');
+  const scale = std({ color: '#2a9d8f', roughness: .32, metalness: .6 });
+  const wingM = std({ color: '#5b43d6', roughness: .4, metalness: .35, side: THREE.DoubleSide });
+  const gold = std({ color: '#e9c46a', roughness: .3, metalness: .85 });
+  const sphere = new THREE.SphereGeometry(1, 20, 14); disposables.push(sphere);
+  const ball = (p, r, m = scale, sc = [1, 1, 1]) => { const b = new THREE.Mesh(sphere, m); b.castShadow = true; b.position.copy(p); b.scale.set(r * sc[0], r * sc[1], r * sc[2]); dragon.add(b); return b; };
+  const chain = (pts, r0, r1, n) => { const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))); for (let i = 0; i <= n; i++) ball(c.getPoint(i / n), r0 + (r1 - r0) * (i / n)); };
+  ball(new THREE.Vector3(0, .11, 0), .075, scale, [1.45, 1, 1]);
+  chain([[.07, .13, 0], [.11, .2, 0], [.12, .27, 0], [.16, .31, 0]], .046, .028, 10);
+  const head = ball(new THREE.Vector3(.19, .315, 0), .036, scale, [1.6, .85, .9]); head.rotation.z = -.15;
+  const snout = mesh(new THREE.ConeGeometry(.018, .05, 12), scale); snout.position.set(.25, .305, 0); snout.rotation.z = -Math.PI / 2 - .1; dragon.add(snout);
+  [-1, 1].forEach(sd => {
+    const horn = mesh(new THREE.ConeGeometry(.008, .06, 8), gold); horn.position.set(.17, .35, sd * .015); horn.rotation.set(sd * .2, 0, .9); dragon.add(horn);
+    const eye = mesh(new THREE.SphereGeometry(.006, 8, 6), std({ color: '#ffcf4d', emissive: '#ffcf4d', emissiveIntensity: .6 }), { cast: false }); eye.position.set(.215, .325, sd * .022); dragon.add(eye);
+  });
+  chain([[-.08, .1, 0], [-.17, .06, .04], [-.25, .06, .1], [-.29, .1, .14]], .042, .012, 14);
+  const tip = mesh(new THREE.ConeGeometry(.016, .04, 8), gold); tip.position.set(-.3, .13, .15); tip.rotation.z = .6; dragon.add(tip);
+  const wingShape = new THREE.Shape();
+  wingShape.moveTo(0, 0); wingShape.lineTo(-.04, .17); wingShape.lineTo(-.24, .22);
+  wingShape.quadraticCurveTo(-.2, .14, -.17, .11); wingShape.quadraticCurveTo(-.13, .12, -.11, .07); wingShape.quadraticCurveTo(-.06, .08, 0, 0);
+  [-1, 1].forEach(sd => {
+    const w = mesh(new THREE.ShapeGeometry(wingShape, 12), wingM); w.position.set(.02, .15, sd * .04); w.rotation.set(sd * -.75, sd * .15, 0); dragon.add(w);
+  });
+  [[.05, .05], [-.05, .05], [.05, -.05], [-.05, -.05]].forEach(([x, z]) => { ball(new THREE.Vector3(x, .045, z), .018, scale, [1, 2, 1]); ball(new THREE.Vector3(x + .01, .025, z), .016, gold, [1.4, .6, 1.2]); });
+  const plinth = mesh(new THREE.CylinderGeometry(.2, .21, .025, 40), std({ color: '#1d1838', roughness: .35, metalness: .3 })); plinth.position.y = .0125; dragon.add(plinth);
+  const rim = mesh(new THREE.TorusGeometry(.205, .006, 8, 48), gold); rim.rotation.x = Math.PI / 2; rim.position.y = .025; dragon.add(rim);
+  dragon.scale.setScalar(.82);
+  dragon.position.set(.02, levels[1] + .02, .01); dragon.rotation.y = .35; shelf.add(dragon); tag(dragon, 'dragon');
 
   // desk + chair
   const deskMat = std({ map: woodTex(renderer, '#7a5236', 3), roughness: .55 });
@@ -219,7 +261,7 @@ function buildRoom(scene, renderer) {
   STUDY.filter(o => o.kind === 'game').forEach((o, i) => {
     const g = new THREE.Group();
     const shellM = std({ color: '#3a3a44', roughness: .5 });
-    const label = std({ map: labelTex(renderer, o.c, o.tag), roughness: .55 });
+    const label = std({ map: labelTex(renderer, o), roughness: .55 });
     const c = box(.1, .13, .022, [shellM, shellM, shellM, shellM, label, shellM]); c.position.y = .065; g.add(c);
     g.position.set(-.08 + i * .125, .785, .12 + i * .01); g.rotation.set(-.12, -.1 + i * .08, 0);
     desk.add(g); tag(g, o.id);
@@ -250,6 +292,52 @@ function buildRoom(scene, renderer) {
   const glow = new THREE.PointLight('#ffb347', 1.4, 3.5, 2); glow.position.set(-.38, .4, .05); lamp.add(glow);
   tag(lamp, 'lamp');
 
+  // game table: D&D (a DM screen and a d20) and Magic (deck box and cards)
+  const table = new THREE.Group(); table.position.set(-.95, 0, -.35); scene.add(table);
+  const tWood = std({ map: woodTex(renderer, '#4a301e', 2), roughness: .5 });
+  const tTop = mesh(new THREE.CylinderGeometry(.5, .5, .04, 48), tWood); tTop.position.y = .46; table.add(tTop);
+  const tLeg = mesh(new THREE.CylinderGeometry(.05, .08, .44, 16), tWood); tLeg.position.y = .22; table.add(tLeg);
+  const tFoot = mesh(new THREE.CylinderGeometry(.22, .24, .03, 32), tWood); tFoot.position.y = .015; table.add(tFoot);
+
+  const dnd = new THREE.Group(); dnd.position.set(-.12, .48, -.12); table.add(dnd);
+  const screenTex2 = canvasTex(256, 128, (g, w, h) => {
+    g.fillStyle = '#7a2e3a'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#e9c46a'; g.lineWidth = 4; g.strokeRect(6, 6, w - 12, h - 12);
+    g.fillStyle = '#e9c46a';
+    for (let i = 0; i < 3; i++) { const cx = 42 + i * 86; g.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 - Math.PI / 2; g[k ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * 22, h / 2 + Math.sin(a) * 22); } g.closePath(); g.fill(); g.fillStyle = '#7a2e3a'; g.font = '800 16px Fraunces, serif'; g.textAlign = 'center'; g.fillText('20', cx, h / 2 + 6); g.fillStyle = '#e9c46a'; }
+  }, renderer);
+  const screenMatDnd = std({ map: screenTex2, roughness: .6 });
+  const panelBack = std({ color: '#2b1f2a', roughness: .7 });
+  [-1, 0, 1].forEach(i => {
+    const p = box(.2, .16, .008, [panelBack, panelBack, panelBack, panelBack, screenMatDnd, panelBack]);
+    p.position.set(i * .19, .08, Math.abs(i) * .05); p.rotation.y = -i * .45; dnd.add(p);
+  });
+  const d20 = new THREE.Group(); d20.position.set(.08, .055, .18); dnd.add(d20);
+  const dieGeo = new THREE.IcosahedronGeometry(.05, 0); disposables.push(dieGeo);
+  const die = new THREE.Mesh(dieGeo, std({ color: '#c1121f', roughness: .25, metalness: .1, flatShading: true })); die.castShadow = true; d20.add(die);
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(dieGeo), new THREE.LineBasicMaterial({ color: '#e9c46a' }));
+  disposables.push(edges.geometry, edges.material); d20.add(edges);
+  tag(dnd, 'd20'); dnd.userData.die = d20;
+
+  const mtg = new THREE.Group(); mtg.position.set(.2, .48, .12); mtg.rotation.y = -.4; table.add(mtg);
+  const cardBack = canvasTex(126, 176, (g, w, h) => {
+    g.fillStyle = '#1d1838'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#5b43d6'; g.fillRect(8, 8, w - 16, h - 16);
+    const grd = g.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, 50); grd.addColorStop(0, '#ffcf4d'); grd.addColorStop(1, 'rgba(255,207,77,0)');
+    g.fillStyle = grd; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#ffcf4d'; g.lineWidth = 3; g.beginPath(); g.arc(w / 2, h / 2, 26, 0, 6.28); g.stroke();
+    for (let k = 0; k < 5; k++) { const a = k * 2 * Math.PI / 5 - Math.PI / 2; g.fillStyle = ['#fff6d8', '#4fc1c6', '#1d1838', '#ff5a6e', '#2a9d8f'][k]; g.beginPath(); g.arc(w / 2 + Math.cos(a) * 26, h / 2 + Math.sin(a) * 26, 8, 0, 6.28); g.fill(); }
+  }, renderer);
+  const cardMat = std({ map: cardBack, roughness: .45 });
+  const cardEdge = std({ color: '#f4ecd8', roughness: .8 });
+  [-.35, 0, .35].forEach((r, i) => {
+    const c = box(.063, .002, .088, [cardEdge, cardEdge, cardMat, cardEdge, cardEdge, cardEdge]);
+    c.position.set(i * .03 - .03, .002 + i * .002, 0); c.rotation.y = r; mtg.add(c);
+  });
+  const deckBox = box(.075, .1, .05, std({ color: '#2a9d8f', roughness: .4, metalness: .2 })); deckBox.position.set(.14, .05, -.04); mtg.add(deckBox);
+  const deckLid = box(.077, .03, .052, std({ color: '#e9c46a', roughness: .3, metalness: .6 })); deckLid.position.set(.14, .1, -.04); mtg.add(deckLid);
+  tag(mtg, 'mtg');
+
   return { objects, disposables, screenCanvas, screenTex, spot, glow, bulbMat, tvGlow, screenMat };
 }
 
@@ -261,6 +349,7 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
   const [sel, setSel] = useState(null);
   const [hover, setHover] = useState(null);
   const [ready, setReady] = useState(false);
+  const [roll, setRoll] = useState(null);
   const stRef = useRef(st); stRef.current = st;
   const langRef = useRef(lang); langRef.current = lang;
   const t = UI[lang], page = PAGES.nook[lang];
@@ -276,6 +365,11 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
     }));
     setSel(id);
     api.current.focus?.(id, o);
+    if (id === 'd20') {
+      const n = 1 + Math.floor(Math.random() * 20);
+      setRoll(null); api.current.roll?.();
+      clearTimeout(api.current.rollT); api.current.rollT = setTimeout(() => setRoll(n), still ? 0 : 950);
+    }
   };
   const selectRef = useRef(select); selectRef.current = select;
 
@@ -353,9 +447,9 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
       g.fillStyle = '#2a9d8f'; g.fillRect(0, 92, w, 28);
       g.fillStyle = '#1d6f66'; for (let x = -16; x < w; x += 16) g.fillRect((x + tvFrame * 3) % (w + 16) - 8, 92, 8, 4);
       if (cart) {
-        g.fillStyle = cart.c; g.fillRect(30, 28, 100, 44);
-        g.fillStyle = '#fff'; g.font = 'bold 26px monospace'; g.textAlign = 'center'; g.fillText(cart.tag, 80, 60);
-        g.font = 'bold 9px monospace'; g.fillText(tvFrame % 10 < 6 ? 'PRESS START' : '', 80, 86);
+        drawGameArt(g, cart.id, 0, 0, w, h, tvFrame);
+        g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, h - 22, w, 22);
+        g.fillStyle = '#fff'; g.font = 'bold 10px monospace'; g.textAlign = 'center'; g.fillText(tvFrame % 10 < 6 ? 'PRESS START' : '', w / 2, h - 8);
       } else {
         const hx = 56 + Math.sin(tvFrame / 3) * 3;
         g.fillStyle = '#ff5a6e'; g.fillRect(hx, 72, 12, 14); g.fillStyle = '#ffcf4d'; g.fillRect(hx + 2, 64, 8, 8);
@@ -378,6 +472,10 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
       }));
     };
     api.current.relabel();
+
+    // the d20 hops and tumbles when rolled
+    let rollLeft = 0; const spinAxis = new THREE.Vector3();
+    api.current.roll = () => { rollLeft = still ? 0 : .9; spinAxis.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize(); };
 
     // hover & click
     const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), par = new THREE.Vector2();
@@ -458,6 +556,13 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
         if (id === 'gamebook') g.rotation.x = (isSel ? -.35 : 0);
       });
 
+      const dieG = objects.d20.userData.die;
+      if (rollLeft > 0) {
+        rollLeft = Math.max(0, rollLeft - dt);
+        dieG.rotateOnAxis(spinAxis, dt * 14 * (rollLeft / .9 + .2));
+        dieG.position.y = .055 + Math.sin(Math.PI * (1 - rollLeft / .9)) * .14;
+      }
+
       if (!still) {
         const p = dustGeo.attributes.position.array;
         for (let i = 0; i < dustN; i++) { p[i * 3 + 1] += dt * .02 * Math.sin(now / 900 + i); p[i * 3] += dt * .01 * Math.cos(now / 1300 + i); }
@@ -498,7 +603,7 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
         <p className="lede">{page.body.replace(/<[^>]+>/g, '')}</p>
       </div>
       <div className={`s3-card${s ? ' on' : ''}`} aria-live="polite" key={sel || 'none'}>
-        {s ? <><b>{s[lang][0]}</b><span>{text}</span>{all && <em>{t.studyAll}</em>}</> : <span>{t.studyHint}</span>}
+        {s ? <><b>{s[lang][0]}</b><span>{text}</span>{s.id === 'd20' && roll && <strong className="roll">{s.roll[lang]} {roll}{roll === 20 ? '!' : '.'}</strong>}{all && <em>{t.studyAll}</em>}</> : <span>{t.studyHint}</span>}
       </div>
       <div className="s3-bar">
         <span className="s3-count">{t.studyCount} {seen.length}/{STUDY.length}</span>

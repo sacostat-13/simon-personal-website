@@ -43,6 +43,22 @@ export const UI = {
     allRead: '<strong>You read every page.</strong> That\u2019s more attention than most resumes get. Thank you.',
     secretHint: 'Your satchel is full. Something behind the bookshelf just clicked.',
     footer: 'Built as a gamebook. Keys 1 to 4 pick a choice, Backspace turns back.',
+    facts: ['10+ years building for the web', 'Developer + Scrum Master', 'Costa Rica, working remote'],
+    hurry: 'In a hurry? Read the 30-second version',
+    tldr: '30-second version',
+    summary: {
+      title: 'Simon in 30 seconds',
+      lead: 'An engineering leader who helps teams deliver. After 10+ years building web products for global brands, he moved from writing the code to running the process around it.',
+      rows: [
+        ['Focus', 'Delivery Management and Scrum Master roles: helping cross-functional squads ship high-quality software predictably.'],
+        ['What he does', 'Sprint planning, backlog refinement, stand-ups and retros, surfacing risks early, keeping Product and Engineering aligned.'],
+        ['Hands-on with', 'React, Angular, Node.js, GraphQL, accessibility. Enough to challenge an estimate and untangle a blocker.'],
+        ['Career', 'IBM (2014\u20132022) \u00b7 PGD (2022\u2013) \u00b7 Mozilla (2024\u2013)'],
+        ['Builds after hours', 'The Books Oracle (AI reading companion) and ServiVecino Acceso (condominium access), both end to end.'],
+        ['Education', 'Informatics Engineering, ULACIT']
+      ],
+      start: 'Read the adventure instead', contact: 'Talk to Simon on LinkedIn \u2197', close: 'Close'
+    },
     pickTool: '\u2190 pick one', studyHint: 'Click anything in the room.', studyCount: 'Discovered', studyAll: 'You know Simon\u2019s study by heart now.', close: 'Close satchel', title: 'The Many Paths of Simon Acosta Torres'
   },
   es: {
@@ -66,6 +82,22 @@ export const UI = {
     allRead: '<strong>Le\u00edste todas las p\u00e1ginas.</strong> Eso es m\u00e1s atenci\u00f3n de la que recibe cualquier CV. Gracias.',
     secretHint: 'Tu morral est\u00e1 lleno. Algo detr\u00e1s del librero acaba de hacer clic.',
     footer: 'Hecho como un librojuego. Las teclas 1 a 4 eligen, Backspace regresa.',
+    facts: ['M\u00e1s de 10 a\u00f1os construyendo para la web', 'Desarrollador + Scrum Master', 'Costa Rica, trabajo remoto'],
+    hurry: '\u00bfCon prisa? Lee la versi\u00f3n de 30 segundos',
+    tldr: 'Versi\u00f3n de 30 segundos',
+    summary: {
+      title: 'Simon en 30 segundos',
+      lead: 'Un l\u00edder de ingenier\u00eda que ayuda a los equipos a entregar. Despu\u00e9s de m\u00e1s de 10 a\u00f1os construyendo productos web para marcas globales, pas\u00f3 de escribir el c\u00f3digo a dirigir el proceso alrededor de \u00e9l.',
+      rows: [
+        ['Enfoque', 'Roles de Delivery Management y Scrum Master: ayudar a squads multidisciplinarios a entregar software de calidad de forma predecible.'],
+        ['Qu\u00e9 hace', 'Planificaci\u00f3n de sprints, refinamiento de backlog, dailies y retros, detectar riesgos temprano y mantener alineados a Producto e Ingenier\u00eda.'],
+        ['Con las manos en', 'React, Angular, Node.js, GraphQL, accesibilidad. Lo suficiente para cuestionar una estimaci\u00f3n y destrabar un bloqueo.'],
+        ['Carrera', 'IBM (2014\u20132022) \u00b7 PGD (2022\u2013) \u00b7 Mozilla (2024\u2013)'],
+        ['Construye despu\u00e9s de horas', 'The Books Oracle (compa\u00f1ero de lectura con IA) y ServiVecino Acceso (acceso a condominios), ambos de punta a punta.'],
+        ['Educaci\u00f3n', 'Ingenier\u00eda Inform\u00e1tica, ULACIT']
+      ],
+      start: 'Mejor leer la aventura', contact: 'Hablar con Simon en LinkedIn \u2197', close: 'Cerrar'
+    },
     pickTool: '\u2190 elige una', studyHint: 'Dale clic a cualquier cosa del cuarto.', studyCount: 'Descubiertos', studyAll: 'Ya te sabes de memoria el estudio de Simon.', close: 'Cerrar morral', title: 'Los muchos caminos de Simon Acosta Torres'
   }
 };
@@ -123,6 +155,13 @@ export const STUDY = [
   { id: 'dragon', kind: 'dragon',
     en: ['A small dragon', 'For Robin Hobb\u2019s books, especially the ones with dragons. Handle with care, it bites.'],
     es: ['Un dragoncito', 'Por los libros de Robin Hobb, sobre todo los de dragones. Cuidado, muerde.'] },
+  { id: 'd20', kind: 'd20',
+    en: ['A d20 behind the DM screen', 'Dungeons & Dragons, from behind the screen: Simon is a Dungeon Master. He builds the world and the players decide what happens. Click again to roll.'],
+    es: ['Un d20 detr\u00e1s de la pantalla del DM', 'Dungeons & Dragons, desde detr\u00e1s de la pantalla: Simon es Dungeon Master. \u00c9l arma el mundo y los jugadores deciden qu\u00e9 pasa. Dale clic otra vez para tirar.'],
+    roll: { en: 'You rolled', es: 'Sacaste' } },
+  { id: 'mtg', kind: 'mtg',
+    en: ['A deck box and a few cards', 'Magic: The Gathering. Building a deck is a lot like building a team: every card needs a role, and the whole thing has to work together.'],
+    es: ['Una caja de deck y unas cartas', 'Magic: The Gathering. Armar un deck se parece mucho a armar un equipo: cada carta necesita un rol y todo tiene que funcionar junto.'] },
   { id: 'gamebook', kind: 'gamebook',
     en: ['A battered gamebook', 'Choose-your-own-adventure stories, where the reader decides. This whole site started here.'],
     es: ['Un librojuego gastado', 'Historias de elige tu propia aventura, donde el lector decide. Todo este sitio empez\u00f3 aqu\u00ed.'] },
