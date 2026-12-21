@@ -179,6 +179,7 @@ export default function App() {
     const seq = KONAMI.map(k => k.key);
     const onKey = e => {
       if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName)) return;
+      if (document.querySelector('.battle')) { konaRef.current = 0; return; } // the arrows move the battle menu
       const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
       let n = konaRef.current;
       if (key === seq[n]) n += 1;
