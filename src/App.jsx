@@ -1,8 +1,11 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ITEMS, PAGES, UI } from './content.js';
 import { OBJ_ART } from './art.js';
 import { isFull, loadState, saveState, useMedia } from './state.js';
 import { LeftContent, RightContent, SatchelList, pageNumber } from './components/Page.jsx';
+import Leaf from './components/Leaf.jsx';
+import { lazy, Suspense } from 'react';
+const Study3D = lazy(() => import('./components/Study3D.jsx'));
 
 const LINKEDIN = 'https://www.linkedin.com/in/simonacostatorres';
 const hashKey = () => decodeURIComponent(location.hash.slice(1));
@@ -13,26 +16,6 @@ function Motes() {
     '--w': `-${Math.random() * 20}s`, '--dx': `${Math.random() * 80 - 40}px`
   })), []);
   return <div className="motes" aria-hidden="true">{dots.map((s, i) => <i key={i} style={s} />)}</div>;
-}
-
-/* The page that turns over. It animates once, then tells the book it landed. */
-function Leaf({ flip, mobile, front, back, onDone }) {
-  const ref = useRef(null);
-  useLayoutEffect(() => {
-    const el = ref.current, fwd = flip.dir !== 'back', end = fwd ? -180 : 180, dur = mobile ? 650 : 900;
-    const a = el.animate(
-      [{ transform: 'rotateY(0deg)' }, { transform: `rotateY(${end / 2}deg) translateZ(30px)` }, { transform: `rotateY(${end}deg)` }],
-      { duration: dur, easing: 'cubic-bezier(.45,.05,.3,1)' }
-    );
-    if (mobile) el.animate([{ opacity: 1 }, { opacity: 1, offset: .45 }, { opacity: 0, offset: .55 }, { opacity: 0 }], { duration: dur });
-    a.onfinish = onDone;
-    return () => { a.onfinish = null; a.cancel(); };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const fwd = flip.dir !== 'back';
-  const style = mobile
-    ? { left: 0, transformOrigin: fwd ? 'left center' : 'right center' }
-    : { left: fwd ? '50%' : 0, transformOrigin: fwd ? 'left center' : 'right center' };
-  return <div className="leaf" ref={ref} style={style}>{front}{back}</div>;
 }
 
 export default function App() {
@@ -46,6 +29,7 @@ export default function App() {
   const [drawer, setDrawer] = useState(false);
   const [toast, setToast] = useState(null);
   const [coverH, setCoverH] = useState(null);
+  const [revealOn, setRevealOn] = useState(true);
   const trail = useRef([]);
   const pending = useRef(null);
   const busyRef = useRef(false);
@@ -97,7 +81,9 @@ export default function App() {
     collect(k);
     curRef.current = k;
     setCur(k);
-    if (prev && !still) { busyRef.current = true; setFlip({ prev, dir: dir || 'fwd' }); }
+    const spread = x => x === 'nook' && isFull(stRef.current);
+    if (prev && !still && !spread(k) && !spread(prev)) { busyRef.current = true; setRevealOn(false); setFlip({ prev, dir: dir || 'fwd' }); }
+    else setRevealOn(true);
   }, [collect, still]);
 
   const landed = useCallback(() => {
@@ -184,7 +170,7 @@ export default function App() {
   const rightKey = flip && !mobile && !fwd ? flip.prev : shown;
   const busy = () => busyRef.current;
   const rightProps = { st, update, canBack: trail.current.length > 0, go, back, restart, busy };
-  const anim = phase !== 'closed';
+  const anim = phase !== 'closed' && revealOn;
 
   const leftPage = (k, extra = '') => k && (
     <section className={`pg L ${extra}${anim ? ' reveal' : ''}`} key={`L-${k}-${st.lang}`} data-n={pageNumber(k)[0]} aria-hidden="true"><LeftContent k={k} st={st} /></section>
@@ -198,14 +184,13 @@ export default function App() {
 
   let leaf = null;
   if (flip) {
-    const front = mobile ? <section className="pg R front">{rightPage(flip.prev).props.children}</section>
-      : fwd ? <section className="pg R front" data-n={pageNumber(flip.prev)[1]}><RightContent k={flip.prev} {...rightProps} /></section>
-      : <section className="pg L front" data-n={pageNumber(flip.prev)[0]}><LeftContent k={flip.prev} st={st} /></section>;
-    const backFace = mobile ? <section className="pg R back" />
-      : fwd ? <section className="pg L back" data-n={pageNumber(cur)[0]}><LeftContent k={cur} st={st} /></section>
-      : <section className="pg R back" data-n={pageNumber(cur)[1]}><RightContent k={cur} {...rightProps} /></section>;
-    leaf = <Leaf key={`${flip.prev}-${cur}`} flip={flip} mobile={mobile} front={front} back={backFace} onDone={landed} />;
+    const fc = mobile || fwd ? 'R' : 'L', bc = mobile ? 'R' : fwd ? 'L' : 'R';
+    const front = mobile ? <><div className="head"><LeftContent k={flip.prev} st={st} /></div><RightContent k={flip.prev} {...rightProps} /></>
+      : fwd ? <RightContent k={flip.prev} {...rightProps} /> : <LeftContent k={flip.prev} st={st} />;
+    const backFace = mobile ? null : fwd ? <LeftContent k={cur} st={st} /> : <RightContent k={cur} {...rightProps} />;
+    leaf = <Leaf key={`${flip.prev}-${cur}`} dir={flip.dir} mobile={mobile} front={front} back={backFace} frontClass={fc} backClass={bc} onDone={landed} />;
   }
+  const spreadOpen = cur === 'nook' && isFull(st) && phase !== 'closed';
 
   return (
     <>
@@ -231,8 +216,16 @@ export default function App() {
 
       <main>
         <div ref={bookRef} className={`book${phase === 'closed' ? ' closed' : ''}${phase === 'opening' ? ' opening' : ''}`}>
-          {leftPage(leftKey) || <section className="pg L" aria-hidden="true" />}
-          {(phase === 'closed' && mobile) ? <section className="pg R" id="R" /> : rightPage(rightKey, '', 'R')}
+          {spreadOpen ? (
+            <section className="pg spread" id="R" key="spread">
+              <Suspense fallback={<div className="spread-wait">{'\u2731'}</div>}>
+                <Study3D st={st} update={update} lang={st.lang} onLeave={() => (trail.current.length ? back() : go('contact'))} still={still} />
+              </Suspense>
+            </section>
+          ) : <>
+            {leftPage(leftKey) || <section className="pg L" aria-hidden="true" />}
+            {(phase === 'closed' && mobile) ? <section className="pg R" id="R" /> : rightPage(rightKey, '', 'R')}
+          </>}
           {leaf}
           {phase !== 'open' && (
             <div className="cover" style={coverH ? { height: coverH } : null}>
