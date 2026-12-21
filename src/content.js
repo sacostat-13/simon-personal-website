@@ -45,6 +45,7 @@ export const UI = {
     footer: 'Built as a gamebook. Keys 1 to 4 pick a choice, Backspace turns back.',
     facts: ['Open to Delivery Manager and Scrum Master roles', 'Developer + Scrum Master', '10+ years building for the web', 'Costa Rica, working remote'],
     hurry: 'In a hurry? Read the 30-second version',
+    aiBadge: ['Unapologetically built with the help of AI', 'Simon + Claude'],
     tldr: '30-second version',
     summary: {
       title: 'Simon in 30 seconds',
@@ -59,7 +60,7 @@ export const UI = {
       ],
       start: 'Read the adventure instead', contact: 'Talk to Simon on LinkedIn \u2197', close: 'Close'
     },
-    pickTool: '\u2190 pick one', studyHint: 'Click anything in the room.', studyCount: 'Discovered', studyAll: 'You know Simon\u2019s study by heart now.', close: 'Close satchel', title: 'The Many Paths of Simon Acosta Torres'
+    pickTool: '\u2190 pick one', studyHint: 'Click anything in the room.', studyHintTouch: 'Tap anything in the room. Whatever glows is still waiting to be found.', studyCount: 'Discovered', studyAll: 'You know Simon\u2019s study by heart now.', close: 'Close satchel', title: 'The Many Paths of Simon Acosta Torres'
   },
   es: {
     coverSmall: 'Una aventura de carrera donde t\u00fa eliges',
@@ -84,6 +85,7 @@ export const UI = {
     footer: 'Hecho como un librojuego. Las teclas 1 a 4 eligen, Backspace regresa.',
     facts: ['Abierto a roles de Delivery Manager y Scrum Master', 'Desarrollador + Scrum Master', 'M\u00e1s de 10 a\u00f1os construyendo para la web', 'Costa Rica, trabajo remoto'],
     hurry: '\u00bfCon prisa? Lee la versi\u00f3n de 30 segundos',
+    aiBadge: ['Hecho con ayuda de IA, y sin pedir perd\u00f3n', 'Simon + Claude'],
     tldr: 'Versi\u00f3n de 30 segundos',
     summary: {
       title: 'Simon en 30 segundos',
@@ -98,7 +100,7 @@ export const UI = {
       ],
       start: 'Mejor leer la aventura', contact: 'Hablar con Simon en LinkedIn \u2197', close: 'Cerrar'
     },
-    pickTool: '\u2190 elige una', studyHint: 'Dale clic a cualquier cosa del cuarto.', studyCount: 'Descubiertos', studyAll: 'Ya te sabes de memoria el estudio de Simon.', close: 'Cerrar morral', title: 'Los muchos caminos de Simon Acosta Torres'
+    pickTool: '\u2190 elige una', studyHint: 'Dale clic a cualquier cosa del cuarto.', studyHintTouch: 'Toca cualquier cosa del cuarto. Lo que brilla todav\u00eda no lo has descubierto.', studyCount: 'Descubiertos', studyAll: 'Ya te sabes de memoria el estudio de Simon.', close: 'Cerrar morral', title: 'Los muchos caminos de Simon Acosta Torres'
   }
 };
 
@@ -200,12 +202,12 @@ export const PAGES = {
     en: { ch: 'Chapter 2', t: 'Two crafts, one person', lede: 'At work he speaks two languages: code and process.',
       body: roles([['&lt;/&gt;', 'The developer', '10+ years hands-on with React, Angular and Node.js. Turns complex designs into fast, accessible web apps, reviews architecture and keeps code maintainable.'],
                    ['\u21bb', 'The Scrum Master', 'Plans sprints, refines backlogs, facilitates stand-ups and retros, surfaces risks early and keeps Product and Engineering aligned.']]) +
-        `<p>Most leaders pick one side. Simon uses both every day. Because he knows the code, he can challenge an estimate, untangle a blocker, and translate between stakeholders and developers.</p>`,
+        `<p>Most leaders pick one side and stick with it for years; Simon can flexibly jump from one to the other. Because he knows the code, he can challenge an estimate, untangle a blocker, and translate between stakeholders and developers.</p>`,
       c: ['\u201cWhat does running the process actually mean?\u201d', 'Peek at the tools he still carries', '\u201cHow did you end up here?\u201d'] },
     es: { ch: 'Cap\u00edtulo 2', t: 'Dos oficios, una sola persona', lede: 'En el trabajo habla dos idiomas: c\u00f3digo y proceso.',
       body: roles([['&lt;/&gt;', 'El desarrollador', 'M\u00e1s de 10 a\u00f1os con las manos en React, Angular y Node.js. Convierte dise\u00f1os complejos en apps web r\u00e1pidas y accesibles, revisa arquitectura y mantiene el c\u00f3digo sano.'],
                    ['\u21bb', 'El Scrum Master', 'Planifica sprints, refina backlogs, facilita dailies y retros, detecta riesgos temprano y mantiene alineados a Producto e Ingenier\u00eda.']]) +
-        `<p>La mayor\u00eda de l\u00edderes elige un lado. Simon usa ambos todos los d\u00edas. Como conoce el c\u00f3digo, puede cuestionar una estimaci\u00f3n, destrabar un bloqueo y traducir entre stakeholders y desarrolladores.</p>`,
+        `<p>La mayor\u00eda de los l\u00edderes elige un lado y se queda ah\u00ed por a\u00f1os; Simon puede pasar con flexibilidad de uno al otro. Como conoce el c\u00f3digo, puede cuestionar una estimaci\u00f3n, destrabar un bloqueo y traducir entre stakeholders y desarrolladores.</p>`,
       c: ['\u201c\u00bfQu\u00e9 significa realmente dirigir el proceso?\u201d', 'Echar un vistazo a las herramientas que todav\u00eda carga', '\u201c\u00bfC\u00f3mo llegaste hasta aqu\u00ed?\u201d'] } },
 
   delivery: { art: null, item: 'compass', go: ['toolkit', 'projects', 'contact'],

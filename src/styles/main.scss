@@ -170,8 +170,8 @@ footer a{color:#fff}
   .pg.R{border-radius:14px;min-height:0;padding:26px 22px 44px}
   .leaf,.cover{width:100%!important;left:0!important}
   .book.closed{transform:none}
-  .cover{bottom:auto;height:min(600px,78svh)}
-  .book.closed .pg.R{min-height:min(600px,78svh)}
+  .cover{bottom:0;height:auto} /* as tall as the page underneath */
+  .book.closed .pg.R{min-height:max(min(600px,78svh),700px)}
   .cover .front{border-radius:6px 14px 14px 6px}
   .cover .back{display:none}
   .vig svg{width:min(100%,260px)}
@@ -303,3 +303,28 @@ header,.prog,footer{flex:none}
 @media(prefers-reduced-motion:reduce){.s3-ufo{transition:none}}
 @media(max-width:600px){.s3-ufo{bottom:200px;font-size:19px}}
 .facts-row li:first-child{background:#fff;color:var(--ink);font-weight:600;border-color:#fff}
+.ai-badge{align-self:flex-start;margin:16px 0 0;padding:8px 13px 7px;border-radius:12px;background:var(--sun);color:var(--ink);font:700 13px/1.25 Literata,Georgia,serif;transform:rotate(-1.5deg);box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.cover p.ai-badge{max-width:none;font-size:13px}
+.ai-badge small{display:block;margin-top:3px;font:600 11px/1 Fraunces,serif;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+
+/* closed book: one solid hardcover. The page block and back board are drawn as part
+   of the front board (stacked shadows), so they can never drift away from it. */
+.book.closed .pg.R{background:transparent;box-shadow:none}
+.book.closed .pg.R>*{visibility:hidden}
+.cover .front::after{content:none;animation:none}
+.cover .front{
+  background:linear-gradient(90deg,rgba(0,0,0,.26) 0,rgba(0,0,0,.08) 10px,rgba(255,255,255,.16) 14px,rgba(0,0,0,.14) 17px,transparent 26px),var(--acc);
+  --hinge:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -2px 0 rgba(0,0,0,.12),inset -2px 0 0 rgba(0,0,0,.1);
+  box-shadow:var(--hinge);transition:box-shadow .25s ease}
+.book.closed .cover .front{
+  box-shadow:var(--hinge),
+    2px 2px 0 -2px #fbf5e6,3px 3px 0 -2px #ddd1b4,4px 4px 0 -2px #f7f0de,5px 5px 0 -2px #d8cbaa,6px 6px 0 -2px #f4ecd8,7px 7px 0 -2px #cfc19e,
+    0 9px 0 0 #c93c51,9px 9px 0 0 #c93c51}
+/* the spine wraps round the bottom of the page block, joining front and back boards */
+.cover::after{content:"";position:absolute;left:0;bottom:-9px;width:20px;height:10px;border-radius:0 0 3px 6px;pointer-events:none;
+  background:linear-gradient(90deg,#c0384c 0,#d94659 10px,#e86a7a 14px,#c93c51 18px);opacity:0;transition:opacity .2s}
+.book.closed .cover::after{opacity:1}
+.cover .front::before{content:"";position:absolute;inset:14px 14px 14px 32px;border:1.5px solid rgba(255,255,255,.25);border-radius:4px 10px 10px 4px;pointer-events:none}
+.cover .front>*{position:relative}
+
+@media(max-width:820px){.cover .front::before{display:none}}
