@@ -200,12 +200,12 @@ export const PAGES = {
     en: { ch: 'Chapter 2', t: 'Two crafts, one person', lede: 'At work he speaks two languages: code and process.',
       body: roles([['&lt;/&gt;', 'The developer', '10+ years hands-on with React, Angular and Node.js. Turns complex designs into fast, accessible web apps, reviews architecture and keeps code maintainable.'],
                    ['\u21bb', 'The Scrum Master', 'Plans sprints, refines backlogs, facilitates stand-ups and retros, surfaces risks early and keeps Product and Engineering aligned.']]) +
-        `<p>Most leaders pick one side. Simon uses both every day. Because he knows the code, he can challenge an estimate, untangle a blocker, and translate between stakeholders and developers.</p>`,
+        `<p>Most leaders pick one side and stick with it for years; Simon can flexibly jump from one to the other. Because he knows the code, he can challenge an estimate, untangle a blocker, and translate between stakeholders and developers.</p>`,
       c: ['\u201cWhat does running the process actually mean?\u201d', 'Peek at the tools he still carries', '\u201cHow did you end up here?\u201d'] },
     es: { ch: 'Cap\u00edtulo 2', t: 'Dos oficios, una sola persona', lede: 'En el trabajo habla dos idiomas: c\u00f3digo y proceso.',
       body: roles([['&lt;/&gt;', 'El desarrollador', 'M\u00e1s de 10 a\u00f1os con las manos en React, Angular y Node.js. Convierte dise\u00f1os complejos en apps web r\u00e1pidas y accesibles, revisa arquitectura y mantiene el c\u00f3digo sano.'],
                    ['\u21bb', 'El Scrum Master', 'Planifica sprints, refina backlogs, facilita dailies y retros, detecta riesgos temprano y mantiene alineados a Producto e Ingenier\u00eda.']]) +
-        `<p>La mayor\u00eda de l\u00edderes elige un lado. Simon usa ambos todos los d\u00edas. Como conoce el c\u00f3digo, puede cuestionar una estimaci\u00f3n, destrabar un bloqueo y traducir entre stakeholders y desarrolladores.</p>`,
+        `<p>La mayor\u00eda de los l\u00edderes elige un lado y se queda ah\u00ed por a\u00f1os; Simon puede pasar con flexibilidad de uno al otro. Como conoce el c\u00f3digo, puede cuestionar una estimaci\u00f3n, destrabar un bloqueo y traducir entre stakeholders y desarrolladores.</p>`,
       c: ['\u201c\u00bfQu\u00e9 significa realmente dirigir el proceso?\u201d', 'Echar un vistazo a las herramientas que todav\u00eda carga', '\u201c\u00bfC\u00f3mo llegaste hasta aqu\u00ed?\u201d'] } },
 
   delivery: { art: null, item: 'compass', go: ['toolkit', 'projects', 'contact'],
