@@ -290,6 +290,20 @@ function buildRoom(scene, renderer) {
   fillShelf(levels[1], -.75, -.3); fillShelf(levels[1], .36, .74);
   fillShelf(levels[3], .05, .74);
 
+  // a baby's stacking-ring toy and a toy block, top left (life as a parent)
+  const baby = new THREE.Group(); baby.position.set(-.42, levels[3] + .02, .02); shelf.add(baby);
+  const toyM = c => std({ color: c, roughness: .35, metalness: 0 });
+  const tbase = mesh(new THREE.CylinderGeometry(.075, .085, .03, 32), toyM('#f4ecd8')); tbase.position.y = .015; baby.add(tbase);
+  const pole = mesh(new THREE.CylinderGeometry(.012, .012, .2, 12), toyM('#f4ecd8')); pole.position.y = .13; baby.add(pole);
+  ['#ff5a6e', '#ff9f43', '#ffcf4d', '#2ec4b6', '#5b43d6'].forEach((c, i) => {
+    const r = .065 - i * .009;
+    const ring = mesh(new THREE.TorusGeometry(r, .02 - i * .0012, 14, 36), toyM(c)); ring.rotation.x = Math.PI / 2; ring.position.y = .05 + i * .036; baby.add(ring);
+  });
+  const knobT = mesh(new THREE.SphereGeometry(.03, 20, 14), toyM('#ff5a6e')); knobT.position.y = .245; baby.add(knobT);
+  const blockTex = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#ffcf4d'; g.fillRect(0, 0, w, h); g.strokeStyle = '#ff5a6e'; g.lineWidth = 10; g.strokeRect(8, 8, w - 16, h - 16); g.fillStyle = '#5b43d6'; g.font = '800 84px Fraunces, Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('A', w / 2, h / 2 + 6); }, renderer);
+  const block = box(.075, .075, .075, std({ map: blockTex, roughness: .5 })); block.position.set(.17, .0375, .03); block.rotation.y = .5; baby.add(block);
+  tag(baby, 'baby');
+
   // the favourite books, eye level
   let bx = -.72;
   STUDY.filter(o => o.kind === 'book').forEach(o => {
@@ -366,12 +380,17 @@ function buildRoom(scene, renderer) {
   tag(tv, 'tv');
 
   // cartridges
+  // cartridges: a small pile next to the TV, labels up, like any player's desk
+  const shellM = std({ color: '#8d8a93', roughness: .55 });
+  const shellDark = std({ color: '#5f5c66', roughness: .6 });
   STUDY.filter(o => o.kind === 'game').forEach((o, i) => {
     const g = new THREE.Group();
-    const shellM = std({ color: '#3a3a44', roughness: .5 });
-    const label = std({ map: labelTex(renderer, o), roughness: .55 });
-    const c = box(.1, .13, .022, [shellM, shellM, shellM, shellM, label, shellM]); c.position.y = .065; g.add(c);
-    g.position.set(-.08 + i * .125, .785, .12 + i * .01); g.rotation.set(-.12, -.1 + i * .08, 0);
+    const label = std({ map: labelTex(renderer, o), roughness: .5 });
+    const c = box(.12, .022, .14, [shellM, shellM, label, shellM, shellM, shellM]); c.position.y = .011; g.add(c);
+    const end = box(.104, .018, .02, shellDark); end.position.set(0, .011, -.078); g.add(end); // the connector end
+    [-.045, .045].forEach(x => { const grip = box(.012, .024, .1, shellDark); grip.position.set(x * 1.18, .011, .005); g.add(grip); });
+    g.position.set(.02 + [0, .016, -.01][i], .785 + i * .0235, .17 + [0, -.014, .016][i]);
+    g.rotation.y = [-.25, .12, -.05][i];
     desk.add(g); tag(g, o.id);
   });
 
@@ -427,7 +446,7 @@ function buildRoom(scene, renderer) {
   disposables.push(edges.geometry, edges.material); d20.add(edges);
   tag(dnd, 'd20'); dnd.userData.die = d20;
 
-  const mtg = new THREE.Group(); mtg.position.set(.14, .48, .2); mtg.rotation.y = -.25; table.add(mtg);
+  const mtg = new THREE.Group(); mtg.position.set(.12, .48, .12); mtg.rotation.y = -.25; table.add(mtg);
   const cardBack = canvasTex(126, 176, (g, w, h) => {
     g.fillStyle = '#1d1838'; g.fillRect(0, 0, w, h);
     g.fillStyle = '#5b43d6'; g.fillRect(8, 8, w - 16, h - 16);
@@ -440,16 +459,38 @@ function buildRoom(scene, renderer) {
   const cardEdge = std({ color: '#f4ecd8', roughness: .8 });
   for (let i = 0; i < 6; i++) { // the library, face down
     const c = box(.088, .0018, .123, [cardEdge, cardEdge, cardMat, cardEdge, cardEdge, cardEdge]);
-    c.position.set(.3 + rand(-.002, .002), .001 + i * .002, .06); c.rotation.y = .1 + rand(-.03, .03); mtg.add(c);
+    c.position.set(.2 + rand(-.002, .002), .001 + i * .002, .14); c.rotation.y = .1 + rand(-.03, .03); mtg.add(c);
   }
   ['mtg-garnet.jpg', 'mtg-vivi.jpg', 'mtg-astarion.jpg'].forEach((f, i) => { // the hand, face up and fanned
     const face = std({ map: imgTex(renderer, 300, 420, f, (g, w, h, im) => { g.fillStyle = '#1d1838'; g.fillRect(0, 0, w, h); if (im) drawCover(g, im, 0, 0, w, h); }), roughness: .35 });
     const c = box(.088, .0018, .123, [cardEdge, cardEdge, face, cardEdge, cardEdge, cardMat]);
-    c.position.set(-.06 + i * .075, .002 + i * .0021, .05 + Math.abs(i - 1) * .014); c.rotation.y = (1 - i) * .2; mtg.add(c);
+    c.position.set(-.08 + i * .07, .002 + i * .0021, .06 + Math.abs(i - 1) * .014); c.rotation.y = (1 - i) * .2; mtg.add(c);
   });
-  const deckBox = box(.075, .1, .05, std({ color: '#2a9d8f', roughness: .4, metalness: .2 })); deckBox.position.set(.2, .05, -.08); mtg.add(deckBox);
-  const deckLid = box(.077, .03, .052, std({ color: '#e9c46a', roughness: .3, metalness: .6 })); deckLid.position.set(.2, .1, -.08); mtg.add(deckLid);
+  const deckBox = box(.075, .1, .05, std({ color: '#2a9d8f', roughness: .4, metalness: .2 })); deckBox.position.set(.24, .05, -.05); mtg.add(deckBox);
+  const deckLid = box(.077, .03, .052, std({ color: '#e9c46a', roughness: .3, metalness: .6 })); deckLid.position.set(.24, .1, -.05); mtg.add(deckLid);
   tag(mtg, 'mtg');
+
+  // a steaming cup of coffee (one of three or four a day)
+  const coffee = new THREE.Group(); coffee.position.set(-.3, .48, .16); table.add(coffee);
+  const mugM = std({ color: '#fbfaf6', roughness: .25 });
+  const mug = mesh(new THREE.CylinderGeometry(.042, .038, .09, 32, 1, true), mugM); mug.material.side = THREE.DoubleSide; mug.position.y = .045; coffee.add(mug);
+  const mugBottom = mesh(new THREE.CircleGeometry(.038, 32), mugM); mugBottom.rotation.x = -Math.PI / 2; mugBottom.position.y = .002; coffee.add(mugBottom);
+  const brew = mesh(new THREE.CircleGeometry(.039, 32), std({ color: '#3b2314', roughness: .15 }), { cast: false }); brew.rotation.x = -Math.PI / 2; brew.position.y = .075; coffee.add(brew);
+  const handle = mesh(new THREE.TorusGeometry(.024, .007, 10, 24, Math.PI * 1.2), mugM); handle.position.set(.045, .047, 0); handle.rotation.z = -Math.PI * .6; coffee.add(handle);
+  const stripe = mesh(new THREE.CylinderGeometry(.0425, .0415, .012, 32, 1, true), std({ color: '#ff5a6e', roughness: .3 })); stripe.position.y = .06; coffee.add(stripe);
+  const steamTex = canvasTex(64, 128, (g, w, h) => {
+    const grd = g.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w / 2); grd.addColorStop(0, 'rgba(255,255,255,.9)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grd; g.scale(1, 2); g.beginPath(); g.arc(w / 2, h / 4, w / 2, 0, 7); g.fill();
+  }, renderer);
+  const steam = [];
+  for (let i = 0; i < 4; i++) {
+    const m = new THREE.SpriteMaterial({ map: steamTex, transparent: true, opacity: 0, depthWrite: false }); disposables.push(m);
+    const sp = new THREE.Sprite(m); sp.scale.set(.05, .1, 1); sp.userData.phase = i / 4; coffee.add(sp); steam.push(sp);
+  }
+  tag(coffee, 'coffee');
+
+  // pass the steam out for animating
+  objects.coffee.userData.steam = steam;
 
   // a UFO poster above the desk
   const poster = new THREE.Group(); poster.position.set(1.62, 1.78, -2.285); poster.rotation.z = -.025; scene.add(poster);
@@ -548,6 +589,7 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
     const focus = (id) => {
       if (!id) { goal.pos.copy(home.pos); goal.look.copy(home.look); return; }
       const g = objects[id]; const box3 = new THREE.Box3().setFromObject(g);
+      if (byId(id).kind === 'game') box3.setFromObject(objects.tv).expandByObject(g); // the cover shows on the screen
       const c = box3.getCenter(new THREE.Vector3()), size = box3.getSize(new THREE.Vector3()).length();
       const dist = Math.max(.75, size * 2.2) * (aspect < 1.1 ? 1.5 : 1);
       goal.look.copy(c);
@@ -585,7 +627,7 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
     const ufoLight = new THREE.PointLight('#62ff9b', 0, 4.5, 1.6);
     ufoLight.position.copy(room.winWorld).add(new THREE.Vector3(.1, -.2, .35)); scene.add(ufoLight);
     const UFO_LEN = 7.8;
-    const drawWindow = (t = -1, gone = false) => {
+    const drawWindow = (t = -1, cowX = COW.x, step = 0) => {
       const g = wctx, w = 256;
       g.drawImage(room.windowCanvas.base, 0, 0);
       let cy = COW.y, cs = 1, ct = 0, cowOn = true, beam = 0;
@@ -611,15 +653,17 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
         g.fillStyle = 'rgba(160,255,210,.85)'; g.beginPath(); g.ellipse(ux, uy - 6, 12, 9, 0, Math.PI, 0); g.fill();
         for (let i = 0; i < 6; i++) { g.fillStyle = (i + Math.floor(t * 2.5)) % 3 ? '#ffcf4d' : '#ff5a6e'; g.fillRect(ux - 25 + i * 10, uy + 1, 3, 3); }
         g.restore();
-      } else if (!gone) drawCow(g, COW.x, COW.y, 1.4);
+      } else if (cowX !== null) drawCow(g, cowX, COW.y - Math.abs(Math.sin(step)) * 2, 1.4, Math.sin(step) * .04);
       room.windowTex.needsUpdate = true;
       ufoLight.intensity = 2.6 * beam;
     };
     drawWindow();
-    let roomTime = 0, ufoT = -1, ufoDone = false, ufoCam = false;
-    // ?ufo=3 in the address brings it sooner (handy for a demo)
+    // The visit comes 10 s after you enter, then again every so often: each
+    // time a new cow wanders in once the last one is gone.
+    // ?ufo=3 in the address changes the first wait (handy for a demo).
     const ufoQ = new URLSearchParams(location.search).get('ufo');
-    const UFO_AFTER = ufoQ !== null && !isNaN(+ufoQ) ? +ufoQ : 35;
+    const UFO_FIRST = ufoQ !== null && !isNaN(+ufoQ) ? +ufoQ : 10, UFO_AGAIN = 24, WALK = 4.5;
+    let roomTime = 0, ufoT = -1, nextUfo = UFO_FIRST, walkT = -1, visits = 0, ufoCam = false;
     const camToWindow = () => {
       const c = room.winWorld;
       goal.look.copy(c);
@@ -717,11 +761,17 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
         const o = byId(id), isSel = id === api.current.selected;
         const hp = g.userData.home;
         if (o.kind === 'book') g.position.z += ((hp.z + (isSel ? .12 : id === hovered ? .03 : 0)) - g.position.z) * Math.min(1, dt * 8);
-        if (o.kind === 'game') g.position.y += ((hp.y + (isSel ? .05 : 0)) - g.position.y) * Math.min(1, dt * 8);
+        if (o.kind === 'game') g.position.y += ((hp.y + (isSel ? .03 : 0)) - g.position.y) * Math.min(1, dt * 8);
         if (id === 'dragon') g.rotation.y = isSel && !still ? g.rotation.y + dt * .8 : g.rotation.y + (g.userData.homeRot.y - g.rotation.y) * Math.min(1, dt * 3);
         if (id === 'gamebook') g.rotation.x = (isSel ? -.35 : 0);
       });
 
+      objects.coffee.userData.steam.forEach(sp => {
+        const ph = (now / 2600 + sp.userData.phase) % 1;
+        sp.position.set(Math.sin(ph * 6 + sp.userData.phase * 9) * .012, .09 + ph * .16, 0);
+        sp.material.opacity = (still ? .25 : Math.sin(ph * Math.PI) * .32);
+        sp.scale.set(.04 + ph * .05, .08 + ph * .08, 1);
+      });
       const dieG = objects.d20.userData.die;
       if (rollLeft > 0) {
         rollLeft = Math.max(0, rollLeft - dt);
@@ -736,19 +786,24 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
       }
       tvAcc += dt; if (tvAcc > .16) { tvAcc = 0; drawScreen(); }
 
-      if (!still && !ufoDone) {
+      if (!still) {
         const real = Math.min(1, rawDt);
         roomTime += real;
-        if (ufoT < 0 && roomTime > UFO_AFTER) {
-          ufoT = 0; setUfo(true);
-          if (!api.current.selected) { ufoCam = true; camToWindow(); }
+        if (ufoT < 0 && walkT < 0 && roomTime > nextUfo) {
+          ufoT = 0; visits++;
+          if (visits === 1) { setUfo(true); if (!api.current.selected) { ufoCam = true; camToWindow(); } }
         }
         if (ufoT >= 0) {
           ufoT += real; drawWindow(ufoT);
           if (ufoT > UFO_LEN) {
-            ufoDone = true; drawWindow(-1, true); setTimeout(() => setUfo(false), 1800);
-            if (ufoCam && !api.current.selected) focus(null);
+            ufoT = -1; walkT = 0; drawWindow(-1, null);
+            if (visits === 1) { setTimeout(() => setUfo(false), 1800); if (ufoCam && !api.current.selected) focus(null); }
           }
+        } else if (walkT >= 0) { // a new cow ambles in from the left
+          walkT += real;
+          const k = Math.min(1, Math.max(0, (walkT - 1) / WALK));
+          drawWindow(-1, -30 + (COW.x + 30) * (1 - (1 - k) ** 2), k < 1 ? walkT * 9 : 0);
+          if (walkT > WALK + 1) { walkT = -1; nextUfo = roomTime + UFO_AGAIN; }
         }
       }
       renderer.render(scene, camera);
