@@ -264,6 +264,7 @@ export default function App() {
                 </button>
                 <button type="button" className="hurry" onClick={() => setSummary(true)}>{t.hurry}</button>
                 </div>
+                <p className="ai-badge"><span aria-hidden="true">{'\u2726'}</span> {t.aiBadge[0]} <small>{t.aiBadge[1]}</small></p>
                 <div className="art" aria-hidden="true" dangerouslySetInnerHTML={{ __html: OBJ_ART.cover }} />
               </div>
               <div className="face back" aria-hidden="true"><span>{t.endpaper}</span></div>

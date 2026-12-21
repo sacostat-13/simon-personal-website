@@ -45,6 +45,7 @@ export const UI = {
     footer: 'Built as a gamebook. Keys 1 to 4 pick a choice, Backspace turns back.',
     facts: ['Open to Delivery Manager and Scrum Master roles', 'Developer + Scrum Master', '10+ years building for the web', 'Costa Rica, working remote'],
     hurry: 'In a hurry? Read the 30-second version',
+    aiBadge: ['Unapologetically built with the help of AI', 'Simon + Claude'],
     tldr: '30-second version',
     summary: {
       title: 'Simon in 30 seconds',
@@ -84,6 +85,7 @@ export const UI = {
     footer: 'Hecho como un librojuego. Las teclas 1 a 4 eligen, Backspace regresa.',
     facts: ['Abierto a roles de Delivery Manager y Scrum Master', 'Desarrollador + Scrum Master', 'M\u00e1s de 10 a\u00f1os construyendo para la web', 'Costa Rica, trabajo remoto'],
     hurry: '\u00bfCon prisa? Lee la versi\u00f3n de 30 segundos',
+    aiBadge: ['Hecho con ayuda de IA, y sin pedir perd\u00f3n', 'Simon + Claude'],
     tldr: 'Versi\u00f3n de 30 segundos',
     summary: {
       title: 'Simon en 30 segundos',

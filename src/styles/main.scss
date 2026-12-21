@@ -170,8 +170,8 @@ footer a{color:#fff}
   .pg.R{border-radius:14px;min-height:0;padding:26px 22px 44px}
   .leaf,.cover{width:100%!important;left:0!important}
   .book.closed{transform:none}
-  .cover{bottom:auto;height:min(600px,78svh)}
-  .book.closed .pg.R{min-height:min(600px,78svh)}
+  .cover{bottom:0;height:auto} /* as tall as the page underneath */
+  .book.closed .pg.R{min-height:max(min(600px,78svh),700px)}
   .cover .front{border-radius:6px 14px 14px 6px}
   .cover .back{display:none}
   .vig svg{width:min(100%,260px)}
@@ -303,3 +303,6 @@ header,.prog,footer{flex:none}
 @media(prefers-reduced-motion:reduce){.s3-ufo{transition:none}}
 @media(max-width:600px){.s3-ufo{bottom:200px;font-size:19px}}
 .facts-row li:first-child{background:#fff;color:var(--ink);font-weight:600;border-color:#fff}
+.ai-badge{align-self:flex-start;margin:16px 0 0;padding:8px 13px 7px;border-radius:12px;background:var(--sun);color:var(--ink);font:700 13px/1.25 Literata,Georgia,serif;transform:rotate(-1.5deg);box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.cover p.ai-badge{max-width:none;font-size:13px}
+.ai-badge small{display:block;margin-top:3px;font:600 11px/1 Fraunces,serif;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
