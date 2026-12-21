@@ -609,7 +609,7 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
         g.fillStyle = '#9aa6b8'; g.beginPath(); g.ellipse(ux, uy, 32, 9, 0, 0, 7); g.fill();
         g.fillStyle = '#cfd7e3'; g.beginPath(); g.ellipse(ux, uy - 2, 30, 6, 0, 0, 7); g.fill();
         g.fillStyle = 'rgba(160,255,210,.85)'; g.beginPath(); g.ellipse(ux, uy - 6, 12, 9, 0, Math.PI, 0); g.fill();
-        for (let i = 0; i < 6; i++) { g.fillStyle = (i + Math.floor(t * 8)) % 3 ? '#ffcf4d' : '#ff5a6e'; g.fillRect(ux - 25 + i * 10, uy + 1, 3, 3); }
+        for (let i = 0; i < 6; i++) { g.fillStyle = (i + Math.floor(t * 2.5)) % 3 ? '#ffcf4d' : '#ff5a6e'; g.fillRect(ux - 25 + i * 10, uy + 1, 3, 3); }
         g.restore();
       } else if (!gone) drawCow(g, COW.x, COW.y, 1.4);
       room.windowTex.needsUpdate = true;
