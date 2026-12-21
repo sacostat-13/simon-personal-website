@@ -10,8 +10,7 @@ export const HEROES = [
 ];
 
 /* Every ordinary hit on the boss lands between 60 and 120; criticals take the
-   top end. Only the powers unlocked mid-fight (Meteor Swarm, and a blow
-   reflected by Wings of Chaos) can go past that. */
+   top end. Only Meteor Swarm, unlocked mid-fight, goes past that. */
 const CRIT = [105, 120];
 const ATTACK = [60, 90];
 /* The boss is weak to one element at a time. Hitting it there does more damage,
@@ -28,7 +27,7 @@ export const SKILLS = {
   thunder: { cost: 12, dmg: [60, 85], crit: .45 },
   ice: { cost: 12, dmg: [66, 88], crit: .3 },
   // unlocked during the fight, see UNLOCKS
-  wings: { cost: 16 },
+  wings: { cost: 0 },
   wounds: { cost: 14, dmg: [95, 112], crit: .3 },
   meteor: { cost: 30, dmg: [170, 220], crit: 0 }
 };
@@ -83,15 +82,15 @@ export function takeTurn(prev, action, rng = Math.random) {
     return { i, n: got };
   };
 
-  // once unlocked, Simon's Defend is Wings of Chaos for as long as he has the MP
-  if (action.type === 'defend' && me.id === 'simon' && canUse(st, 'wings')) action = { type: 'magic', skill: 'wings' };
+  // once unlocked, Simon's Defend is Wings of Chaos (unless he asks for the plain one)
+  if (action.type === 'defend' && !action.plain && me.id === 'simon' && unlocked(me, 'wings')) action = { type: 'magic', skill: 'wings' };
 
   if (action.type === 'attack') { recover(); strike(ATTACK, HEROES[who].crit, { move: 'attack' }); if (me.id === 'gaby') deed(); }
   else if (action.type === 'defend') { recover(); me.defend = true; emit({ t: 'defend', who }); if (me.id === 'simon') deed(); }
   else {
     const s = SKILLS[action.skill];
     me.mp -= s.cost;
-    if (action.skill === 'wings') { me.defend = me.wings = true; emit({ t: 'wings', who }); }
+    if (action.skill === 'wings') { recover(); me.defend = me.wings = true; emit({ t: 'wings', who }); }
     else if (s.dmg) {
       const weak = action.skill === st.boss.weak;
       strike(weak ? WEAK : s.dmg, s.crit, { move: action.skill, weak });
@@ -112,15 +111,13 @@ export function takeTurn(prev, action, rng = Math.random) {
     }
   }
 
-  const won = () => st.boss.hp <= 0;
-  if (won()) { st.over = 'win'; return { state: st, events }; }
+  if (st.boss.hp <= 0) { st.over = 'win'; return { state: st, events }; }
 
   let next = who + 1;
   while (next < st.heroes.length && st.heroes[next].hp <= 0) next++;
   if (next < st.heroes.length) { st.turn = next; return { state: st, events }; }
 
   bossTurn(st, emit, rng);
-  if (won()) { st.over = 'win'; return { state: st, events }; } // its own blow, thrown back
   if (st.heroes.every(h => h.hp <= 0)) { st.over = 'lose'; return { state: st, events }; }
   st.round++;
   st.heroes.forEach(h => { h.defend = h.wings = false; });
@@ -133,11 +130,13 @@ function bossTurn(st, emit, rng) {
   const alive = () => st.heroes.map((h, i) => i).filter(i => st.heroes[i].hp > 0);
   // Simon's guard covers everyone, not only himself
   const cover = st.heroes[0].hp > 0 && st.heroes[0].defend;
-  // with Wings of Chaos up nobody is hurt: the blow goes back to the boss
-  const reflect = move => {
-    const n = between(BOSS[move], rng);
-    st.boss.hp = Math.max(0, st.boss.hp - n);
-    emit({ t: 'reflect', move, n });
+  // Wings of Chaos: Simon takes what everyone would have taken, halved by his
+  // guard. An ally who defends as well makes their share lighter.
+  const pull = (targets, move) => {
+    const n = targets.reduce((sum, i) => sum + Math.round(between(BOSS[move], rng) * .5 * (i !== 0 && st.heroes[i].defend ? .5 : 1)), 0);
+    const h = st.heroes[0];
+    h.hp = Math.max(0, h.hp - n);
+    emit({ t: 'bossHit', move, wings: true, covered: null, list: [{ i: 0, n, ko: h.hp <= 0, guarded: true }] });
   };
   const wings = st.heroes[0].hp > 0 && st.heroes[0].wings;
   const hurt = (i, range) => {
@@ -147,7 +146,7 @@ function bossTurn(st, emit, rng) {
     return { i, n, ko: h.hp <= 0, guarded: h.defend || cover };
   };
   const claw = () => {
-    if (wings) { reflect('claw'); return; }
+    if (wings) { pull([0], 'claw'); return; }
     const pool = alive(), aimed = pool[Math.floor(rng() * pool.length)];
     const target = cover ? 0 : aimed;
     emit({ t: 'bossHit', move: 'claw', covered: cover && aimed !== 0 ? aimed : null, list: [hurt(target, BOSS.claw)] });
@@ -155,11 +154,11 @@ function bossTurn(st, emit, rng) {
   if (move === 'claw') claw();
   else if (move === 'charge') {
     if (st.boss.hp < BOSS_HP * ENRAGED_AT) claw();
-    if (!alive().length || st.boss.hp <= 0) return;
+    if (!alive().length) return;
     st.boss.charging = true; emit({ t: 'charge' });
   } else {
     st.boss.charging = false;
-    if (wings) { reflect(move); return; }
+    if (wings) { pull(alive(), move); return; }
     const list = alive().map(i => hurt(i, BOSS[move]));
     emit({ t: 'bossHit', move, list });
   }

@@ -11,7 +11,7 @@ const inOut = p => (p < .5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
 const hump = (p, a = .3, b = .7) => (p < a ? out(p / a) : p > b ? 1 - inOut((p - b) / (1 - b)) : 1); // go, hold, come back
 const noise = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 
-const FX_MS = { step: 620, lunge: 620, slash: 300, claw: 340, fire: 720, thunder: 620, ice: 820, smite: 720, wounds: 760, meteor: 1350, reflect: 620, shift: 900, heal: 900, revive: 1000, guard: 700, sweep: 640, avalanche: 1250, hitBoss: 380, hitHero: 380, num: 950, word: 950 };
+const FX_MS = { step: 620, lunge: 620, slash: 300, claw: 340, fire: 720, thunder: 620, ice: 820, smite: 720, wounds: 760, meteor: 1350, pull: 620, shift: 900, heal: 900, revive: 1000, guard: 700, sweep: 640, avalanche: 1250, hitBoss: 380, hitHero: 380, num: 950, word: 950 };
 
 export function createScene(canvas, still) {
   const g = canvas.getContext('2d');
@@ -155,9 +155,11 @@ export function createScene(canvas, still) {
         else { const z = clamp((q - 1) / 1.1); if (z < 1) for (let j = 0; j < 14; j++) { const an = j * .449, d = 4 + out(z) * (18 + noise(j + k) * 14), sz = 5 * (1 - z); R(tx + Math.cos(an) * d, ty + Math.sin(an) * d * .7, sz, sz, ['#fff1a8', '#ffcf4d', '#ff7b2e'][j % 3]); } }
       }
     },
-    reflect(p) { // the blow reaches the wings and flies back
-      const a = mid(0), b = mid('boss'), back = p > .35, q = back ? (p - .35) / .65 : 1 - p / .35;
-      for (let k = 0; k < 12; k++) { const r = clamp((back ? out(q) : q) - k * .03); R(a.x - 10 + (b.x - a.x + 10) * r - 3, a.y + (b.y - a.y) * r + Math.sin(k * 2 + p * 20) * k * .7, 7 - k * .4, 7 - k * .4, back ? ['#ffffff', '#d9b3ff', '#a24bff', '#ffcf4d'][k % 4] : ['#fff', '#ff8f9c'][k % 2]); }
+    pull(p) { // the wings draw the blow away from the others
+      const c = mid(0);
+      [1, 2].forEach(i => { if (!(view.heroes[i]?.hp > 0)) return; const a = mid(i);
+        for (let k = 0; k < 12; k++) { const r = clamp(out(p) * 1.4 - k * .035); if (r <= 0 || r >= 1) continue; R(a.x + (c.x - a.x) * r + Math.sin(r * 9 + k) * 5 - 2, a.y + (c.y - a.y) * r, 5 - k * .3, 5 - k * .3, ['#ffffff', '#d9b3ff', '#a24bff', '#ffcf4d'][k % 4]); } });
+      for (let k = 0; k < 18; k++) { const an = k * .349 + p * 4, d = 30 * (1 - out(p)); R(c.x + Math.cos(an) * d, c.y + Math.sin(an) * d, 2, 2, k % 2 ? '#a24bff' : '#ffcf4d'); }
     },
     shift(p, e) { const b = mid('boss'); g.globalAlpha = 1 - p * p; for (let k = 0; k < 40; k++) { const a = k * .157 + p * 3, y = (k % 4) * 9 - 14; R(b.x + Math.cos(a) * 46, b.y + y + Math.sin(a) * 12, 3, 3, k % 3 ? e.color : '#fff'); } g.globalAlpha = 1; },
     heal(p, e) { const c = mid(e.who); for (let k = 0; k < 8; k++) { const q = clamp(p * 1.5 - k * .07); if (q <= 0 || q >= 1) continue; const x = c.x + Math.cos(k * 2.4) * 13, y = c.y + 14 - q * 34; R(x - 1, y - 3, 2, 7, '#9bffd0'); R(x - 3, y - 1, 6, 2, '#9bffd0'); } },

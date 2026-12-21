@@ -8,7 +8,7 @@ import './battle.scss';
    engine.js decides what happens, scene.js draws it, and this file runs the
    menus and plays each turn's events one after another. */
 
-const COLORS = { attack: '#bfe3ff', dmg: '#ffffff', crit: '#ffcf4d', weak: '#8fe3ff', heal: '#9bffd0', hurt: '#ff9fb0', reflect: '#d9b3ff' };
+const COLORS = { attack: '#bfe3ff', dmg: '#ffffff', crit: '#ffcf4d', weak: '#8fe3ff', heal: '#9bffd0', hurt: '#ff9fb0' };
 const ELEMENT_COLOR = { fire: '#ff8a3d', thunder: '#ffe14d', ice: '#8fe3ff' };
 const IMPACT = { attack: 260, smite: 320, fire: 330, thunder: 200, ice: 260, wounds: 330, meteor: 620, claw: 280, sweep: 260, avalanche: 700 };
 
@@ -78,15 +78,12 @@ export default function Battle({ lang, still, onExit }) {
       await wait(1350);
     } else if (e.t === 'wings') {
       commit(); fx('guard', { who: e.who }); await wait(1000);
-    } else if (e.t === 'reflect') {
-      const at = still ? 80 : 560;
-      fx('lunge'); fx('reflect', {}, 160); fx('hitBoss', { who: 'boss' }, at); num('boss', e.n, COLORS.reflect, at);
-      await wait(at); commit(); await wait(1150);
     } else if (e.t === 'charge') {
       commit(); await wait(1500);
     } else if (e.t === 'bossHit') {
-      const at = still ? 80 : IMPACT[e.move];
+      const at = still ? 80 : IMPACT[e.move] + (e.wings ? 250 : 0);
       fx('lunge');
+      if (e.wings) fx('pull', {}, Math.max(0, at - 450));
       if (e.move === 'claw') fx('claw', { who: e.list[0].i }, 180); else fx(e.move, {}, 60);
       e.list.forEach(({ i, n }) => { fx('hitHero', { who: i }, at); num(i, n, COLORS.hurt, at); });
       await wait(at); commit(); await wait(e.move === 'avalanche' ? 1250 : 1150);
@@ -109,10 +106,12 @@ export default function Battle({ lang, still, onExit }) {
 
   /* the four buttons of the current menu */
   const root = () => setMenu({ at: 'root' });
-  const winged = who === 'simon' && canUse(game, 'wings'); // Defend has turned into Wings of Chaos
+  const winged = who === 'simon' && unlocked(hero, 'wings'); // Defend has turned into Wings of Chaos
   let options;
   if (menu.at === 'magic') {
     options = MAGIC[who].map(k => {
+      // with the wings on the Defend button, the plain Defend stays available here
+      if (k === 'wings' && winged) return { key: k, cls: 'defend', label: t.defend, note: t.defendNote.simon, go: () => act({ type: 'defend', plain: true }) };
       const s = SKILLS[k], enough = hero.mp >= s.cost, open = unlocked(hero, k);
       const ok = canUse(game, k) && (!s.target || game.heroes.some((h, n) => canTarget(game, k, n)));
       return {
@@ -131,7 +130,7 @@ export default function Battle({ lang, still, onExit }) {
       { key: 'attack', cls: 'attack', label: t.attack, note: t.attackNote, go: () => act({ type: 'attack' }) },
       { key: 'magic', cls: 'magic', label: t.magic, note: t.magicNote, go: () => setMenu({ at: 'magic' }) },
       winged
-        ? { key: 'defend', cls: 'defend special', label: t.skills.wings[0], cost: SKILLS.wings.cost, note: t.skills.wings[1], go: () => act({ type: 'defend' }) }
+        ? { key: 'defend', cls: 'defend special', label: t.skills.wings[0], note: t.skills.wings[1], go: () => act({ type: 'defend' }) }
         : { key: 'defend', cls: 'defend', label: t.defend, note: t.defendNote[who], go: () => act({ type: 'defend' }) },
       { key: 'run', cls: 'run', label: t.run, note: t.runNote, always: true, go: onExit }
     ];
@@ -172,12 +171,12 @@ export default function Battle({ lang, still, onExit }) {
     if (e.t === 'shift') return t.said.shift(t.skills[e.to][0]);
     if (e.t === 'unlock') return t.said.unlock(w, t.skills[e.skill][0]);
     if (e.t === 'wings') return t.said.wings(w);
-    if (e.t === 'reflect') return t.said.reflect(e.n);
     if (e.t === 'defend') return e.who === 0 ? t.said.cover(w) : t.said.defend(w);
     if (e.t === 'heal') return t.said[e.move](w);
     if (e.t === 'revive') return t.said.revive(w, nm(e.target));
     if (e.t === 'charge') return t.said.charge();
     if (e.t === 'bossHit') {
+      if (e.wings) return t.said.pull(e.list[0].n);
       if (e.move !== 'claw') return t.said[e.move]();
       return e.covered !== null ? t.said.covered(nm(e.covered), e.list[0].n) : t.said.claw(nm(e.list[0].i), e.list[0].n);
     }
