@@ -302,3 +302,4 @@ header,.prog,footer{flex:none}
 .s3-ufo.on{opacity:1;transform:translate(-50%,0);transition-delay:2.6s}
 @media(prefers-reduced-motion:reduce){.s3-ufo{transition:none}}
 @media(max-width:600px){.s3-ufo{bottom:200px;font-size:19px}}
+.facts-row li:first-child{background:#fff;color:var(--ink);font-weight:600;border-color:#fff}
