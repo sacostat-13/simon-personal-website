@@ -1,4 +1,4 @@
-import { BOSS_FOOT, BOSS_H, BOSS_W, HERO_FOOT, HERO_H, HERO_W, NOTE_COLORS, backdrop, bossSprite, flash, heroSprite, pixelText } from './sprites.js';
+import { BOSS_FOOT, BOSS_H, BOSS_W, HERO_FOOT, HERO_H, HERO_W, NOTE_COLORS, WINGS_H, WINGS_W, backdrop, bossSprite, flash, heroSprite, pixelText, wingsSprite } from './sprites.js';
 import { BOSS_HP } from './engine.js';
 
 /* Draws the battle on a small canvas that CSS scales up in whole pixels.
@@ -11,7 +11,7 @@ const inOut = p => (p < .5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2);
 const hump = (p, a = .3, b = .7) => (p < a ? out(p / a) : p > b ? 1 - inOut((p - b) / (1 - b)) : 1); // go, hold, come back
 const noise = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 
-const FX_MS = { step: 620, lunge: 620, slash: 300, claw: 340, fire: 720, thunder: 620, ice: 820, smite: 720, heal: 900, revive: 1000, guard: 700, sweep: 640, avalanche: 1250, hitBoss: 380, hitHero: 380, num: 950, word: 950 };
+const FX_MS = { step: 620, lunge: 620, slash: 300, claw: 340, fire: 720, thunder: 620, ice: 820, smite: 720, wounds: 760, meteor: 1350, reflect: 620, shift: 900, heal: 900, revive: 1000, guard: 700, sweep: 640, avalanche: 1250, hitBoss: 380, hitHero: 380, num: 950, word: 950 };
 
 export function createScene(canvas, still) {
   const g = canvas.getContext('2d');
@@ -102,6 +102,7 @@ export function createScene(canvas, still) {
     }
     const pose = view.over === 'win' || (step >= .15 && step < .7) ? 'raise' : h.defend ? 'guard' : hit >= 0 ? 'hurt' : 'idle';
     const img = heroSprite(h.id, pose), breath = still || step >= 0 || view.over ? 0 : Math.floor(now / 480 + i * .6) % 2;
+    if (h.wings) { const flap = still ? 0 : Math.round(Math.sin(now / 240) * 2); g.drawImage(wingsSprite(), x - WINGS_W / 2, y - 42 - flap, WINGS_W, WINGS_H + flap); }
     g.drawImage(hit >= 0 && hit < .35 ? flash(`${h.id}-${pose}`, img, '#ffd9d9') : img, x - 22, y - HERO_FOOT + breath, HERO_W, HERO_H - breath);
     if (view.turn === i && !view.over) { // whose turn it is
       const b = still ? 0 : Math.round(Math.sin(now / 170)), top = y - (h.id === 'maya' ? 39 : 33) + b;
@@ -140,6 +141,25 @@ export function createScene(canvas, still) {
       if (p > .2 && p < .85) { R(b.x - 2, b.y - 22, 5, 36, '#fff'); R(b.x - 12, b.y - 12, 25, 5, '#fff'); }
       for (let k = 0; k < 14; k++) R(b.x + (noise(k) - .5) * 46, b.y + 34 - ((p + noise(k + 4)) % 1) * 80, 2, 2, '#ffcf4d');
     },
+    wounds(p, e) { // dark threads pull tight round the boss, then tear
+      const a = mid(e.from), b = mid('boss');
+      if (p < .45) { const q = out(p / .45); for (let s = 0; s < 4; s++) for (let k = 0; k < 16; k++) { const r = q - k * .03; if (r <= 0) continue; R(a.x - 14 + (b.x - a.x + 14) * r, a.y + (b.y - a.y) * r + Math.sin(r * 8 + s * 1.6) * 12 * (1 - r * .5), 3, 3, ['#1c0b2b', '#7b1fa2', '#c2185b', '#39d98a'][s]); } }
+      else { const q = (p - .45) / .55; for (let s = 0; s < 4; s++) for (let k = 0; k < 18; k++) { const r = k / 18; if (r > q * 2.4 || r < q * 2.4 - 1.2) continue; const sg = s % 2 ? 1 : -1; R(b.x + sg * (r * 46 - 23) + (s > 1 ? 8 : -4), b.y - 24 + r * 46, 4, 4, s % 2 ? '#c2185b' : '#39d98a'); } }
+    },
+    meteor(p) {
+      const b = mid('boss');
+      for (let k = 0; k < 9; k++) {
+        const t0 = k * .075, q = (p - t0) / .3; if (q <= 0) continue;
+        const tx = b.x + (noise(k + 5) - .5) * 64, ty = b.y + 4 + noise(k + 8) * 30, s = 7 + Math.floor(noise(k) * 6);
+        if (q < 1) { const x = tx + (1 - q) * 95, y = ty - (1 - q) * 125; for (let j = 6; j > 0; j--) R(x + j * 4 - s / 2, y - j * 5 - s / 2, s - j, s - j, ['#fff1a8', '#ffcf4d', '#ff9f2e', '#ff5a2e', '#b3261e', '#6d1a2c'][j - 1]); R(x - s / 2, y - s / 2, s, s, '#4a2f3a'); R(x - s / 2, y, s * .6, s * .5, '#ff9f2e'); }
+        else { const z = clamp((q - 1) / 1.1); if (z < 1) for (let j = 0; j < 14; j++) { const an = j * .449, d = 4 + out(z) * (18 + noise(j + k) * 14), sz = 5 * (1 - z); R(tx + Math.cos(an) * d, ty + Math.sin(an) * d * .7, sz, sz, ['#fff1a8', '#ffcf4d', '#ff7b2e'][j % 3]); } }
+      }
+    },
+    reflect(p) { // the blow reaches the wings and flies back
+      const a = mid(0), b = mid('boss'), back = p > .35, q = back ? (p - .35) / .65 : 1 - p / .35;
+      for (let k = 0; k < 12; k++) { const r = clamp((back ? out(q) : q) - k * .03); R(a.x - 10 + (b.x - a.x + 10) * r - 3, a.y + (b.y - a.y) * r + Math.sin(k * 2 + p * 20) * k * .7, 7 - k * .4, 7 - k * .4, back ? ['#ffffff', '#d9b3ff', '#a24bff', '#ffcf4d'][k % 4] : ['#fff', '#ff8f9c'][k % 2]); }
+    },
+    shift(p, e) { const b = mid('boss'); g.globalAlpha = 1 - p * p; for (let k = 0; k < 40; k++) { const a = k * .157 + p * 3, y = (k % 4) * 9 - 14; R(b.x + Math.cos(a) * 46, b.y + y + Math.sin(a) * 12, 3, 3, k % 3 ? e.color : '#fff'); } g.globalAlpha = 1; },
     heal(p, e) { const c = mid(e.who); for (let k = 0; k < 8; k++) { const q = clamp(p * 1.5 - k * .07); if (q <= 0 || q >= 1) continue; const x = c.x + Math.cos(k * 2.4) * 13, y = c.y + 14 - q * 34; R(x - 1, y - 3, 2, 7, '#9bffd0'); R(x - 3, y - 1, 6, 2, '#9bffd0'); } },
     revive(p, e) { const c = mid(e.who), w = 26 * hump(p, .25, .7); g.globalAlpha = .45; R(c.x - w / 2, 0, w, c.y + 14, '#fff1a8'); g.globalAlpha = 1; for (let k = 0; k < 14; k++) R(c.x + (noise(k) - .5) * 26, c.y + 12 - ((p + noise(k + 3)) % 1) * 60, 2, 2, k % 2 ? '#ffcf4d' : '#fff'); },
     guard(p, e) { const c = mid(e.who), r = 15 + 4 * out(p); g.globalAlpha = 1 - p * p; for (let k = 0; k < 30; k++) { const a = 1.7 + (k / 30) * 2.9; R(c.x + Math.cos(a) * r - 1, c.y + Math.sin(a) * r, 2, 2, k % 4 ? '#8fc4ff' : '#fff'); } g.globalAlpha = 1; },
@@ -177,7 +197,7 @@ export function createScene(canvas, still) {
     now0 = still ? 0 : now;
     fx = fx.filter(e => now < e.t0 + e.ms);
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.imageSmoothingEnabled = false;
-    const quake = running(now, 'avalanche');
+    const quake = Math.max(running(now, 'avalanche'), running(now, 'meteor'));
     g.drawImage(bg, 0, 0);
     if (!still && quake > .35) g.translate(0, Math.round(Math.sin(quake * 60) * 2 * (1 - quake)));
     torch(Math.round(W * .5) - 32, now); torch(W > 210 ? W - 14 : Math.round(W * .5) + 26, now);

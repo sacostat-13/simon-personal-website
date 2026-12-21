@@ -77,6 +77,18 @@ export function heroSprite(id, pose = 'idle') {
   }));
 }
 
+/* Wings of Chaos, opened behind Simon */
+export const WINGS_W = 60, WINGS_H = 40;
+export function wingsSprite() {
+  return once('wings', () => pixelSprite(WINGS_W, WINGS_H, g => {
+    [-1, 1].forEach(sd => [['#5a1f8a', 0], ['#a24bff', 5], ['#ffcf4d', 11]].forEach(([c, cut]) => {
+      g.fillStyle = c; g.beginPath(); g.moveTo(30, 30);
+      [[8, 12], [18, 2], [28 - cut, 3], [25 - cut, 13], [27 - cut, 19], [20 - cut * .6, 23], [19 - cut * .6, 31], [11, 28 - cut * .2], [6, 35 - cut * .4]].forEach(([x, y]) => g.lineTo(30 + sd * x, y + cut * .35));
+      g.closePath(); g.fill();
+    }));
+  }));
+}
+
 /* ---------- the boss: Scope Creep ----------
    A lump of extra work, covered in sticky notes. It grows another eye every
    time it loses a quarter of its health. */
@@ -165,7 +177,7 @@ export function backdrop(W, H, floor) {
 const GLYPH = {
   0: '111101101101111', 1: '010110010010111', 2: '111001111100111', 3: '111001111001111', 4: '101101111001001', 5: '111100111001111', 6: '111100111101111', 7: '111001010010010', 8: '111101111101111', 9: '111101111001111',
   A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110', E: '111100110100111', I: '111010010010111', K: '101101110101101', L: '100100100100111', R: '110101110101101', T: '111010010010010',
-  W: '1000110001101011010101010', '!': '11101', '+': '000010111010000', ' ': '000000000000000'
+  W: '1000110001101011010101010', N: '10011101101110011001', O: '111101101101111', U: '101101101101111', V: '101101101101010', '!': '11101', '+': '000010111010000', ' ': '000000000000000'
 };
 export function pixelText(g, text, cx, y, color, scale = 1) {
   const cols = ch => (GLYPH[ch] || GLYPH[' ']).length / 5;
