@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ITEMS, PAGES, UI } from './content.js';
+import { ITEMS, KONAMI, PAGES, UI } from './content.js';
 import { OBJ_ART } from './art.js';
 import { isFull, loadState, saveState, useMedia } from './state.js';
 import { LeftContent, RightContent, SatchelList, pageNumber } from './components/Page.jsx';
@@ -168,6 +168,50 @@ export default function App() {
     return () => removeEventListener('keydown', onKey);
   }, [drawer, summary, back]);
 
+  /* Konami code (up up down down left right left right B A) skips straight to
+     the secret study. From the second key on, the code typed so far shows at
+     the bottom of the screen. Listens in the capture phase so the arrows don't
+     also turn pages while the code is being typed. */
+  const [kona, setKona] = useState({ n: 0, state: 'idle' });
+  const konaRef = useRef(0);
+  const konaTimer = useRef(null);
+  useEffect(() => {
+    const seq = KONAMI.map(k => k.key);
+    const onKey = e => {
+      if (e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName)) return;
+      const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      let n = konaRef.current;
+      if (key === seq[n]) n += 1;
+      else if (key === 'ArrowUp') n = n === 2 ? 2 : 1; // a fresh start (or still two ups)
+      else n = 0;
+      const was = konaRef.current;
+      konaRef.current = n;
+      clearTimeout(konaTimer.current);
+      if (n >= 2) { e.preventDefault(); e.stopPropagation(); }
+      if (n === seq.length) {
+        konaRef.current = 0;
+        setKona({ n, state: 'done' });
+        const s = stRef.current;
+        update(x => ({ ...x, items: Object.keys(ITEMS), unlocked: true }));
+        queueToast({ g: '\u2731', html: UI[s.lang].cheat, big: true });
+        setDrawer(false); setSummary(false);
+        setTimeout(() => {
+          if (phaseRef.current === 'closed') { setHash('nook', true); openBook('nook'); }
+          else if (curRef.current !== 'nook') go('nook');
+        }, still ? 0 : 900);
+        konaTimer.current = setTimeout(() => setKona({ n: 0, state: 'idle' }), 1800);
+      } else if (n === 0 && was >= 2) {
+        setKona({ n: was, state: 'miss' });
+        konaTimer.current = setTimeout(() => setKona({ n: 0, state: 'idle' }), 700);
+      } else {
+        setKona({ n, state: n >= 2 ? 'typing' : 'idle' });
+        if (n >= 2) konaTimer.current = setTimeout(() => { konaRef.current = 0; setKona({ n: 0, state: 'idle' }); }, 4000);
+      }
+    };
+    addEventListener('keydown', onKey, true);
+    return () => removeEventListener('keydown', onKey, true);
+  }, [go, openBook, queueToast, still, update]);
+
   useEffect(() => {
     document.documentElement.lang = st.lang;
     document.title = (cur && cur !== 'begin' ? `${PAGES[cur][st.lang].t} \u00b7 ` : '') + t.title;
@@ -292,6 +336,9 @@ export default function App() {
           <a className="open-btn dark" href={LINKEDIN} target="_blank" rel="noopener">{t.summary.contact}</a>
           <button className="ghost" onClick={() => { setSummary(false); startReading(); }}>{t.summary.start}</button>
         </div>
+      </div>
+      <div className={`konami ${kona.state}`} aria-hidden="true">
+        {KONAMI.slice(0, kona.n).map((k, i) => <kbd key={i}>{k.g}</kbd>)}
       </div>
       <div className={`toast${toast?.on ? ' on' : ''}`} role="status">
         <i>{toast?.g}</i><span dangerouslySetInnerHTML={{ __html: toast?.html || '' }} />

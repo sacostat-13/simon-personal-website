@@ -33,6 +33,7 @@ export const UI = {
     satchelDone: 'You found everything. A hidden door has opened.',
     notFound: 'Not found yet', keepReading: 'Keep reading\u2026',
     found: 'You found', unlocked: 'A hidden door creaks open\u2026',
+    cheat: 'Cheat code accepted. Your satchel is full and the hidden door is open.',
     enterSecret: 'Enter the secret room',
     whatDo: 'What do you do?', prev: '\u2190 Previous page', fate: 'Let fate decide', restart: '\u21ba Start a new path', read: 'read',
     end: 'The end',
@@ -73,6 +74,7 @@ export const UI = {
     satchelDone: 'Encontraste todo. Se abri\u00f3 una puerta escondida.',
     notFound: 'A\u00fan no encontrado', keepReading: 'Sigue leyendo\u2026',
     found: 'Encontraste', unlocked: 'Una puerta escondida se abre\u2026',
+    cheat: 'Truco aceptado. Tu morral est\u00e1 lleno y la puerta escondida est\u00e1 abierta.',
     enterSecret: 'Entrar al cuarto secreto',
     whatDo: '\u00bfQu\u00e9 haces?', prev: '\u2190 P\u00e1gina anterior', fate: 'Que decida el destino', restart: '\u21ba Empezar otro camino', read: 'le\u00eddo',
     end: 'Fin',
@@ -103,6 +105,13 @@ export const UI = {
     pickTool: '\u2190 elige una', studyHint: 'Dale clic a cualquier cosa del cuarto.', studyHintTouch: 'Toca cualquier cosa del cuarto. Lo que brilla todav\u00eda no lo has descubierto.', studyCount: 'Descubiertos', studyAll: 'Ya te sabes de memoria el estudio de Simon.', close: 'Cerrar morral', title: 'Los muchos caminos de Simon Acosta Torres'
   }
 };
+
+/* the Konami code: key as KeyboardEvent.key (letters lower-cased), glyph to show */
+export const KONAMI = [
+  ['ArrowUp', '\u2191'], ['ArrowUp', '\u2191'], ['ArrowDown', '\u2193'], ['ArrowDown', '\u2193'],
+  ['ArrowLeft', '\u2190'], ['ArrowRight', '\u2192'], ['ArrowLeft', '\u2190'], ['ArrowRight', '\u2192'],
+  ['b', 'B'], ['a', 'A'],
+].map(([key, g]) => ({ key, g }));
 
 export const ITEMS = {
   map:     { g: 'M', en: ['A map of the room', '10+ years building web products for global brands.'], es: ['Un mapa del cuarto', 'M\u00e1s de 10 a\u00f1os construyendo productos web para marcas globales.'] },
