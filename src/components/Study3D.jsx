@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { PAGES, STUDY, UI } from '../content.js';
+import Battle from '../battle/Battle.jsx';
+import { BOSS_H, BOSS_W, HERO_FOOT, HERO_H, HERO_W, bossSprite, flash, heroSprite } from '../battle/sprites.js';
 
 /* The secret study, as a small 3D room drawn with Three.js.
    Everything in STUDY is an object you can hover and click; the camera glides
@@ -127,34 +129,23 @@ function drawBattle(g, w, h, f) {
   // the monster
   const hit = (cyc >= 12 && cyc < 14) || (cyc >= 32 && cyc < 34);
   const lunge = cyc >= 44 && cyc < 48 ? 6 : 0, bob = Math.round(Math.sin(f / 2));
-  const ex = 6 + lunge, ey = bob, body = hit ? '#ffffff' : '#3b2f45', wing = hit ? '#eeeeee' : '#5a3d5c';
-  g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse((ex + 26) * u, 66 * u, 26 * u, 4 * u, 0, 0, 7); g.fill();
-  poly([[ex + 14, ey + 38], [ex + 2, ey + 8], [ex + 10, ey + 16], [ex + 16, ey + 6], [ex + 22, ey + 20], [ex + 28, ey + 36]], wing);
-  poly([[ex + 26, ey + 38], [ex + 30, ey + 4], [ex + 36, ey + 16], [ex + 44, ey + 8], [ex + 42, ey + 24], [ex + 36, ey + 40]], wing);
-  R(ex + 2, ey + 46, 10, 4, body); R(ex - 2, ey + 42, 5, 5, body);
-  R(ex + 10, ey + 36, 28, 22, body); R(ex + 34, ey + 28, 14, 12, body); R(ex + 46, ey + 33, 6, 5, body);
-  R(ex + 36, ey + 24, 2, 5, '#e9c46a'); R(ex + 42, ey + 24, 2, 5, '#e9c46a');
-  R(ex + 44, ey + 31, 2, 2, '#ffcf4d'); R(ex + 46, ey + 38, 6, 1, '#f4ecd8');
-  R(ex + 12, ey + 58, 7, 6, body); R(ex + 28, ey + 58, 7, 6, body);
+  const boss = bossSprite(0, lunge ? 'attack' : 'idle');
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse((30 + lunge) * u, 68 * u, 22 * u, 3 * u, 0, 0, 7); g.fill();
+  g.drawImage(hit ? flash(`tv-${lunge}`, boss, '#ffffff') : boss, (6 + lunge) * u, (24 + bob / 2) * u, BOSS_W / 2 * u, BOSS_H / 2 * u);
   // the party, standing on a diagonal like in the classics
   const heroes = [
-    { x: 92, y: 44, skin: '#f2c8a0', hair: '#7a3b1d', body: '#3d6fd1', arm: '#c0c8d8', name: 'SIMON', hp: 342 },
-    { x: 108, y: 52, skin: '#f2c8a0', hair: '#ffffff', body: '#c1121f', arm: '#e9c46a', name: 'MAYA', hp: 268, hood: true },
-    { x: 96, y: 60, skin: '#c98a5e', hair: '#1d1838', body: '#2a9d8f', arm: '#a0a0a0', name: 'KAI', hp: 301 }
+    { id: 'simon', x: 92, y: 44, name: 'SIMON', hp: 420 },
+    { id: 'maya', x: 108, y: 52, name: 'MAYA', hp: 260 },
+    { id: 'gaby', x: 96, y: 60, name: 'GABY', hp: 310 }
   ];
   heroes.forEach((p, i) => {
     let x = p.x;
     if (i === 0 && cyc >= 8 && cyc < 18) x -= cyc < 12 ? (cyc - 8) * 11 : cyc < 14 ? 44 : (18 - cyc) * 11;
     const struck = cyc >= 46 && cyc < 48 && i === 2;
-    const c = k => (struck ? '#ffffff' : p[k]);
-    const S = 1.45, fy = p.y + 15; // drawn 45% larger, anchored at the feet
-    const H = (dx, dy, ww, hh, col) => R(x + dx * S, fy + (dy - 15) * S, ww * S, hh * S, col);
-    g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse((x + 4 * S) * u, fy * u, 7 * u, 1.8 * u, 0, 0, 7); g.fill();
-    H(1, 0, 6, 6, c('skin')); H(0, -1, 8, 3, c('hair'));
-    if (p.hood) { H(-1, -2, 10, 3, c('body')); H(-1, 0, 2, 6, c('body')); H(7, 0, 2, 6, c('body')); }
-    H(2, 2, 1, 1, '#1d1838'); H(0, 6, 8, 6, c('body')); H(1, 12, 2, 3, '#26213a'); H(5, 12, 2, 3, '#26213a');
     const raise = (i === 1 && cyc >= 26 && cyc < 30) || (i === 0 && cyc >= 12 && cyc < 14);
-    H(-3, raise ? 0 : 5, 2, raise ? 8 : 7, c('arm'));
+    const im = heroSprite(p.id, raise ? 'raise' : 'idle');
+    g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse((x + 6) * u, (p.y + 15) * u, 6 * u, 1.6 * u, 0, 0, 7); g.fill();
+    g.drawImage(struck ? flash(`tv-${p.id}`, im, '#ffffff') : im, (x - 5) * u, (p.y + 15 - HERO_FOOT / 2) * u, HERO_W / 2 * u, HERO_H / 2 * u);
   });
   // effects: slash, spell, numbers
   if (cyc >= 12 && cyc < 14) { g.strokeStyle = '#fff'; g.lineWidth = u * 1.5; g.beginPath(); g.arc(44 * u, 44 * u, 12 * u, -1.2, .9); g.stroke(); }
@@ -177,6 +168,7 @@ function drawBattle(g, w, h, f) {
     R(70, y - 3, 30, 2, '#0b0f3a'); R(70, y - 3, 30 * fill[i], 2, fill[i] >= 1 ? '#ffe14d' : '#4fc1c6');
   });
   txt(cyc >= 44 && cyc < 50 ? 'Claw!' : 'Attack', 106, 85, '#fff', 5);
+  if (f % 10 < 6) { R(38, 2, 52, 9, 'rgba(11,15,58,.85)'); txt('PRESS START', 42, 9, '#ffe14d', 6); } // it is playable: see battle/
 }
 function gamebookTex(renderer) {
   return canvasTex(400, 540, (g, w, h) => {
@@ -511,18 +503,41 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
   const canvasRef = useRef(null);
   const wrapRef = useRef(null);
   const tipRef = useRef(null);
+  const playRef = useRef(null);
   const api = useRef({});
   const [sel, setSel] = useState(null);
   const [hover, setHover] = useState(null);
   const [ready, setReady] = useState(false);
   const [roll, setRoll] = useState(null);
   const [ufo, setUfo] = useState(false);
+  const [battle, setBattle] = useState(null); // null, 'zoom' (camera flying to the TV) or 'on'
+  const battleRef = useRef(null); battleRef.current = battle;
+  const opener = useRef(null);
   const stRef = useRef(st); stRef.current = st;
   const langRef = useRef(lang); langRef.current = lang;
   const t = UI[lang], page = PAGES.nook[lang];
   const seen = st.study || [];
 
+  /* Clicking the TV with no cartridge in it starts the boss battle. */
+  const startBattle = () => {
+    opener.current = document.activeElement;
+    api.current.zoomTv?.();
+    setBattle(still ? 'on' : 'zoom');
+  };
+  useEffect(() => {
+    if (battle === 'zoom') { const id = setTimeout(() => setBattle('on'), 750); return () => clearTimeout(id); }
+    if (battle === 'on') wrapRef.current?.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
+    api.current.paused = battle === 'on'; // no need to draw the room behind the game
+    return undefined;
+  }, [battle, still]);
+  const endBattle = () => {
+    setBattle(null); api.current.focus?.('tv');
+    requestAnimationFrame(() => { if (wrapRef.current?.contains(opener.current)) opener.current.focus({ preventScroll: true }); });
+  };
+
   const select = id => {
+    if (battleRef.current) return;
+    const cartIn = sel && byId(sel).kind === 'game';
     if (!id) { setSel(null); api.current.focus?.(null); return; }
     const o = byId(id);
     update(s => ({
@@ -532,6 +547,7 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
     }));
     setSel(id);
     api.current.focus?.(id, o);
+    if (id === 'tv' && !cartIn) startBattle();
     if (id === 'd20') {
       const n = 1 + Math.floor(Math.random() * 20);
       setRoll(null); api.current.roll?.();
@@ -590,6 +606,7 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
       home.look.set(portrait ? -.7 : -.45, portrait ? .95 : 1.05, -1.7);
       camera.updateProjectionMatrix();
     };
+    let zoomed = false;
     const focus = (id) => {
       if (!id) { goal.pos.copy(home.pos); goal.look.copy(home.look); return; }
       const g = objects[id]; const box3 = new THREE.Box3().setFromObject(g);
@@ -600,7 +617,14 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
       if (id === 'mtg') goal.pos.set(c.x + .05, c.y + dist * .8, c.z + dist * .65); // cards lie flat: look from above
       else goal.pos.set(c.x + .05, c.y + .15, c.z + dist);
     };
-    api.current.focus = (id) => { focus(id); api.current.selected = id; };
+    const zoomTv = () => { // straight at the glass, until it fills the view
+      objects.tv.updateWorldMatrix(true, false);
+      const tall = .33 / 2 / Math.tan(camera.fov * Math.PI / 360), wide = tall * (.44 / .33) / aspect;
+      goal.look.copy(objects.tv.localToWorld(new THREE.Vector3(-.04, .26, .267)));
+      goal.pos.copy(objects.tv.localToWorld(new THREE.Vector3(-.04, .26, .267 + Math.min(tall, wide))));
+    };
+    api.current.focus = (id) => { zoomed = false; focus(id); api.current.selected = id; };
+    api.current.zoomTv = () => { zoomed = true; zoomTv(); };
 
     // lamp
     let lampOn = !stRef.current.lampOff, lampLevel = lampOn ? 1 : 0;
@@ -727,6 +751,7 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
       const w = wrap.clientWidth, h = wrap.clientHeight;
       renderer.setSize(w, h, false); aspect = w / h; camera.aspect = aspect; setHome();
       if (!api.current.selected) { goal.pos.copy(home.pos); goal.look.copy(home.look); }
+      else if (zoomed) zoomTv();
       else focus(api.current.selected);
     };
     const ro = new ResizeObserver(resize); ro.observe(wrap); resize();
@@ -743,13 +768,14 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
     const hintPhase = Object.fromEntries(Object.keys(objects).map((id, i) => [id, i * .7]));
 
     // loop
+    const playAt = new THREE.Vector3();
     let raf, last = performance.now(), visible = true, tvAcc = 0;
     const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; }); io.observe(wrap);
     const tick = now => {
       raf = requestAnimationFrame(tick);
-      if (!visible || document.hidden) { last = now; return; }
+      if (!visible || document.hidden || api.current.paused) { last = now; return; }
       const rawDt = (now - last) / 1000, dt = Math.min(.1, rawDt); last = now;
-      const k = still ? 1 : 1 - Math.exp(-dt * 3.2);
+      const k = still ? 1 : 1 - Math.exp(-dt * (zoomed ? 6 : 3.2));
       const sway = still || api.current.selected ? 0 : 1;
       const target = goal.pos.clone().add(new THREE.Vector3(par.x * .35 * sway, -par.y * .18 * sway, 0));
       camera.position.lerp(target, k); look.lerp(goal.look, k); camera.lookAt(look);
@@ -814,6 +840,12 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
         }
       }
       renderer.render(scene, camera);
+      if (playRef.current) { // the play button floats just above the TV
+        objects.tv.localToWorld(playAt.set(-.02, .53, .2)).project(camera);
+        const w = wrap.clientWidth, half = playRef.current.offsetWidth / 2 + 8;
+        const x = Math.max(half, Math.min(w - half, (playAt.x + 1) / 2 * w)), y = (1 - playAt.y) / 2 * wrap.clientHeight;
+        playRef.current.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+      }
     };
     raf = requestAnimationFrame(tick);
     setReady(true);
@@ -839,23 +871,29 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
 
   return (
     <div className={`study3d${ready ? ' ready' : ''}`} ref={wrapRef}>
+      {battle === 'on' && <Battle lang={lang} still={still} onExit={endBattle} />}
       <canvas ref={canvasRef} aria-label={page.t} role="img" />
       <div className={`s3-tip${hover ? '' : ' hidden'}`} ref={tipRef} aria-hidden="true">{hover ? byId(hover)[lang][0] : ''}</div>
+      {!battle && (!s || s.id === 'tv') && (
+        <div className="s3-play" ref={playRef}>
+          <button onClick={() => select('tv')}><i aria-hidden="true" />{matchMedia('(hover: none)').matches ? t.playTouch : t.play}</button>
+        </div>
+      )}
       <div className="s3-head">
         <p className="chap">{page.ch}</p>
         <h2>{page.t}</h2>
         <p className="lede">{page.body.replace(/<[^>]+>/g, '')}</p>
       </div>
       <p className={`s3-ufo${ufo ? ' on' : ''}`} aria-live="polite">{ufo ? (lang === 'es' ? 'La verdad est\u00e1 ah\u00ed afuera.' : 'The truth is out there.') : ''}</p>
-      <div className={`s3-card${s ? ' on' : ''}`} aria-live="polite" key={sel || 'none'}>
+      <div className={`s3-card${s ? ' on' : ''}`} hidden={!!battle} aria-live="polite" key={sel || 'none'}>
         {s ? <><b>{s[lang][0]}</b><span>{text}</span>{s.id === 'd20' && roll && <strong className={`roll${roll === 1 ? ' fail' : roll === 20 ? ' crit' : ''}`}>{s.roll[lang]} {roll}{roll === 20 ? '!' : '.'}{roll === 1 && <> {s.crit.fail[lang]}</>}{roll === 20 && <> {s.crit.win[lang]}</>}</strong>}{all && <em>{t.studyAll}</em>}</> : <span>{matchMedia('(hover: none)').matches ? t.studyHintTouch : t.studyHint}</span>}
       </div>
-      <div className="s3-bar">
+      <div className="s3-bar" inert={!!battle}>
         <span className="s3-count">{t.studyCount} {seen.length}/{STUDY.length}</span>
         {sel && <button className="ghost light" onClick={() => select(null)}>{lang === 'es' ? 'Ver todo el cuarto' : 'See the whole room'}</button>}
         <button className="choice" data-choice onClick={onLeave}><span className="k">1</span><span>{page.c[0]}</span><span /></button>
       </div>
-      <ul className="sr-only">
+      <ul className="sr-only" inert={!!battle}>
         {STUDY.map(o => <li key={o.id}><button onClick={() => select(o.id)}>{o[lang][0]}</button></li>)}
       </ul>
     </div>
