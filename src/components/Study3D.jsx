@@ -20,6 +20,28 @@ function canvasTex(w, h, draw, renderer) {
   t.anisotropy = renderer.capabilities.getMaxAnisotropy();
   return t;
 }
+/* Pictures Simon provided (game covers, Magic cards, the poster) live in
+   public/study. They are painted onto canvas textures once they load, so the
+   room never waits on them. */
+const ASSET = f => `${import.meta.env.BASE_URL}study/${f}`;
+const GAME_IMG = { ct: 'ct.jpg', xg: 'xg.jpg', ff9: 'ff9.jpg' };
+const imgCache = {};
+function loadImg(f) {
+  if (!imgCache[f]) { const im = new Image(); im.decoding = 'async'; im.src = ASSET(f); imgCache[f] = im; }
+  return imgCache[f];
+}
+const imgReady = im => im.complete && im.naturalWidth > 0;
+function drawCover(g, im, x, y, w, h, ax = .5, ay = .5) {
+  const k = Math.max(w / im.naturalWidth, h / im.naturalHeight), sw = w / k, sh = h / k;
+  g.drawImage(im, (im.naturalWidth - sw) * ax, (im.naturalHeight - sh) * ay, sw, sh, x, y, w, h);
+}
+function imgTex(renderer, w, h, file, draw) {
+  const t = canvasTex(w, h, g => draw(g, w, h, null), renderer);
+  const im = loadImg(file);
+  const paint = () => { draw(t.image.getContext('2d'), w, h, im); t.needsUpdate = true; };
+  if (imgReady(im)) paint(); else im.addEventListener('load', paint, { once: true });
+  return t;
+}
 function woodTex(renderer, base = '#6b4a2f', planks = 8) {
   return canvasTex(512, 512, (g, w, h) => {
     g.fillStyle = base; g.fillRect(0, 0, w, h);
@@ -51,14 +73,110 @@ function spineTex(renderer, color, title) {
     g.fillText(title, 0, 2); g.restore();
   }, renderer);
 }
-function labelTex(renderer, color, tag) {
-  return canvasTex(128, 160, (g, w, h) => {
+/* Pixel-art stand-ins, shown until the real cover art has loaded. */
+export function drawGameArt(g, id, x, y, w, h, frame = 0) {
+  const px = (cx, cy, c, sw = 1, sh = 1) => { g.fillStyle = c; g.fillRect(x + cx * w / 32, y + cy * h / 32, (w / 32) * sw + .5, (h / 32) * sh + .5); };
+  if (id === 'ct') { // a time gate opening under a clock
+    g.fillStyle = '#10163d'; g.fillRect(x, y, w, h);
+    for (let i = 0; i < 18; i++) px((i * 7 + frame) % 32, (i * 11) % 14, '#8fb0ff');
+    for (let r = 9; r > 0; r -= 2) { g.strokeStyle = ['#4fc1c6', '#5b43d6', '#9be7ff', '#ffffff', '#4fc1c6'][r % 5]; g.lineWidth = w / 40; g.beginPath(); g.ellipse(x + w / 2, y + h * .62, (w / 32) * r * 1.2, (h / 32) * r * .55, (frame / 6) % 6.28, 0, 6.28); g.stroke(); }
+    g.fillStyle = '#ffcf4d'; g.beginPath(); g.arc(x + w / 2, y + h * .22, w * .16, 0, 6.28); g.fill();
+    g.strokeStyle = '#1d1838'; g.lineWidth = w / 50; g.beginPath(); g.moveTo(x + w / 2, y + h * .22); g.lineTo(x + w / 2, y + h * .13); g.moveTo(x + w / 2, y + h * .22); g.lineTo(x + w * .58, y + h * .25); g.stroke();
+    px(15, 22, '#ff5a6e', 2, 4); px(15, 20, '#ffcf4d', 2, 2);
+  } else if (id === 'xg') { // a giant mech against a red sky
+    const grd = g.createLinearGradient(0, y, 0, y + h); grd.addColorStop(0, '#2b0f2e'); grd.addColorStop(1, '#e8452c'); g.fillStyle = grd; g.fillRect(x, y, w, h);
+    g.fillStyle = '#fbe3a0'; g.beginPath(); g.arc(x + w * .72, y + h * .3, w * .14, 0, 6.28); g.fill();
+    const m = '#151022';
+    px(13, 6, m, 6, 5); px(12, 11, m, 8, 9); px(9, 11, m, 3, 8); px(20, 11, m, 3, 8); px(13, 20, m, 3, 9); px(17, 20, m, 3, 9); px(15, 8, '#4fc1c6', 2, 1);
+    px(0, 29, '#1a0f1f', 32, 3);
+  } else { // a castle under a big moon, an airship passing
+    g.fillStyle = '#1b2a5c'; g.fillRect(x, y, w, h);
+    g.fillStyle = '#fff6d8'; g.beginPath(); g.arc(x + w * .5, y + h * .38, w * .26, 0, 6.28); g.fill();
+    const c = '#0e1430';
+    px(6, 18, c, 20, 14); px(8, 12, c, 3, 6); px(21, 12, c, 3, 6); px(14, 9, c, 4, 9); px(15, 6, c, 2, 3);
+    px(9, 22, '#ffcf4d'); px(22, 22, '#ffcf4d'); px(16, 14, '#ffcf4d');
+    const ax = ((frame * .6) % 40) - 6; px(ax, 4, '#ff5a6e', 5, 2); px(ax + 1, 3, '#e9c46a', 3, 1);
+  }
+}
+function labelTex(renderer, o) {
+  return imgTex(renderer, 256, 320, GAME_IMG[o.id], (g, w, h, im) => {
     g.fillStyle = '#2a2a33'; g.fillRect(0, 0, w, h);
-    g.fillStyle = color; g.fillRect(12, 24, w - 24, h - 48);
-    g.fillStyle = '#fff'; g.font = '800 54px Fraunces, Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(tag, w / 2, h / 2 + 2);
-    g.fillStyle = 'rgba(255,255,255,.25)'; g.fillRect(12, 24, w - 24, 10);
-  }, renderer);
+    g.fillStyle = o.c; g.fillRect(14, 14, w - 28, h - 28);
+    if (im) drawCover(g, im, 22, 22, w - 44, h - 92, o.id === 'ct' ? .3 : .5, .5);
+    else drawGameArt(g, o.id, 22, 22, w - 44, h - 92);
+    g.fillStyle = '#fff'; g.font = '800 44px Fraunces, Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(o.tag, w / 2, h - 42);
+  });
+}
+
+/* A little turn-based battle for the CRT: the monster waits on the left, the
+   party stands on the right, and they take turns while the ATB bars fill. */
+function drawBattle(g, w, h, f) {
+  const u = w / 128;
+  const R = (x, y, ww, hh, c) => { g.fillStyle = c; g.fillRect(Math.round(x * u), Math.round(y * u), Math.ceil(ww * u), Math.ceil(hh * u)); };
+  const poly = (pts, c) => { g.fillStyle = c; g.beginPath(); pts.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x * u, y * u)); g.closePath(); g.fill(); };
+  const txt = (s, x, y, c = '#fff', size = 6) => { g.font = `bold ${size * u}px monospace`; g.fillStyle = '#000'; g.fillText(s, x * u + u * .6, y * u + u * .6); g.fillStyle = c; g.fillText(s, x * u, y * u); };
+  const cyc = f % 60;
+  // dungeon wall, arched window, stone floor
+  R(0, 0, 128, 60, '#2e4a52');
+  for (let r = 0; r < 6; r++) for (let c = -1; c < 11; c++) R(c * 13 + (r % 2) * 6, r * 10, 12, 9, (r + c) % 3 ? '#3a5b64' : '#35535b');
+  R(56, 4, 18, 28, '#162a30'); R(58, 6, 14, 24, '#9fd3e0'); R(64, 6, 2, 24, '#162a30'); R(58, 16, 14, 2, '#162a30');
+  R(0, 58, 128, 38, '#5b7680');
+  for (let i = 0; i < 6; i++) R(0, 60 + i * 4, 128, 1, '#4d6770');
+  g.fillStyle = 'rgba(200,240,255,.10)'; g.beginPath(); g.moveTo(58 * u, 30 * u); g.lineTo(72 * u, 30 * u); g.lineTo(96 * u, 78 * u); g.lineTo(62 * u, 78 * u); g.fill();
+  // the monster
+  const hit = (cyc >= 12 && cyc < 14) || (cyc >= 32 && cyc < 34);
+  const lunge = cyc >= 44 && cyc < 48 ? 6 : 0, bob = Math.round(Math.sin(f / 2));
+  const ex = 6 + lunge, ey = bob, body = hit ? '#ffffff' : '#3b2f45', wing = hit ? '#eeeeee' : '#5a3d5c';
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse((ex + 26) * u, 66 * u, 26 * u, 4 * u, 0, 0, 7); g.fill();
+  poly([[ex + 14, ey + 38], [ex + 2, ey + 8], [ex + 10, ey + 16], [ex + 16, ey + 6], [ex + 22, ey + 20], [ex + 28, ey + 36]], wing);
+  poly([[ex + 26, ey + 38], [ex + 30, ey + 4], [ex + 36, ey + 16], [ex + 44, ey + 8], [ex + 42, ey + 24], [ex + 36, ey + 40]], wing);
+  R(ex + 2, ey + 46, 10, 4, body); R(ex - 2, ey + 42, 5, 5, body);
+  R(ex + 10, ey + 36, 28, 22, body); R(ex + 34, ey + 28, 14, 12, body); R(ex + 46, ey + 33, 6, 5, body);
+  R(ex + 36, ey + 24, 2, 5, '#e9c46a'); R(ex + 42, ey + 24, 2, 5, '#e9c46a');
+  R(ex + 44, ey + 31, 2, 2, '#ffcf4d'); R(ex + 46, ey + 38, 6, 1, '#f4ecd8');
+  R(ex + 12, ey + 58, 7, 6, body); R(ex + 28, ey + 58, 7, 6, body);
+  // the party, standing on a diagonal like in the classics
+  const heroes = [
+    { x: 92, y: 44, skin: '#f2c8a0', hair: '#7a3b1d', body: '#3d6fd1', arm: '#c0c8d8', name: 'SIMON', hp: 342 },
+    { x: 108, y: 52, skin: '#f2c8a0', hair: '#ffffff', body: '#c1121f', arm: '#e9c46a', name: 'MAYA', hp: 268, hood: true },
+    { x: 96, y: 60, skin: '#c98a5e', hair: '#1d1838', body: '#2a9d8f', arm: '#a0a0a0', name: 'KAI', hp: 301 }
+  ];
+  heroes.forEach((p, i) => {
+    let x = p.x;
+    if (i === 0 && cyc >= 8 && cyc < 18) x -= cyc < 12 ? (cyc - 8) * 11 : cyc < 14 ? 44 : (18 - cyc) * 11;
+    const struck = cyc >= 46 && cyc < 48 && i === 2;
+    const c = k => (struck ? '#ffffff' : p[k]);
+    const S = 1.45, fy = p.y + 15; // drawn 45% larger, anchored at the feet
+    const H = (dx, dy, ww, hh, col) => R(x + dx * S, fy + (dy - 15) * S, ww * S, hh * S, col);
+    g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse((x + 4 * S) * u, fy * u, 7 * u, 1.8 * u, 0, 0, 7); g.fill();
+    H(1, 0, 6, 6, c('skin')); H(0, -1, 8, 3, c('hair'));
+    if (p.hood) { H(-1, -2, 10, 3, c('body')); H(-1, 0, 2, 6, c('body')); H(7, 0, 2, 6, c('body')); }
+    H(2, 2, 1, 1, '#1d1838'); H(0, 6, 8, 6, c('body')); H(1, 12, 2, 3, '#26213a'); H(5, 12, 2, 3, '#26213a');
+    const raise = (i === 1 && cyc >= 26 && cyc < 30) || (i === 0 && cyc >= 12 && cyc < 14);
+    H(-3, raise ? 0 : 5, 2, raise ? 8 : 7, c('arm'));
+  });
+  // effects: slash, spell, numbers
+  if (cyc >= 12 && cyc < 14) { g.strokeStyle = '#fff'; g.lineWidth = u * 1.5; g.beginPath(); g.arc(44 * u, 44 * u, 12 * u, -1.2, .9); g.stroke(); }
+  if (cyc >= 26 && cyc < 30) for (let k = 0; k < 4; k++) R(108 + Math.cos(f + k * 1.6) * 6, 50 + Math.sin(f + k * 1.6) * 5, 1, 1, '#ffcf4d');
+  if (cyc >= 29 && cyc < 32) { const t = (cyc - 29) / 3, fx = 106 - t * 70, fy = 54 - t * 8; R(fx, fy, 4, 4, '#ff7b2e'); R(fx + 1, fy + 1, 2, 2, '#ffe08a'); }
+  if (cyc >= 32 && cyc < 35) { g.fillStyle = `rgba(255,140,40,${.8 - (cyc - 32) * .25})`; g.beginPath(); g.arc(30 * u, 42 * u, (8 + (cyc - 32) * 5) * u, 0, 7); g.fill(); }
+  if (cyc >= 12 && cyc < 20) txt('128', 22, 30 - (cyc - 12));
+  if (cyc >= 32 && cyc < 40) txt('512', 22, 30 - (cyc - 32), '#ffe08a');
+  if (cyc >= 46 && cyc < 53) txt('MISS', 94, 54 - (cyc - 46) * .6, '#9fd3e0');
+  // the cursor over whoever acts next
+  const cur = cyc >= 3 && cyc < 8 ? heroes[0] : cyc >= 21 && cyc < 26 ? heroes[1] : null;
+  if (cur) { const b = cyc % 2; poly([[cur.x + 1, cur.y - 8 + b], [cur.x + 7, cur.y - 8 + b], [cur.x + 4, cur.y - 4 + b]], '#ffe14d'); }
+  // menu with names, HP and ATB gauges
+  R(0, 76, 128, 20, '#e8ecff'); R(1, 77, 126, 18, '#1c2b8a');
+  g.textBaseline = 'alphabetic';
+  const fill = [Math.min(1, cyc / 8), cyc < 26 ? Math.min(1, cyc / 26) : 0, (cyc % 30) / 30];
+  heroes.forEach((p, i) => {
+    const y = 82 + i * 5;
+    txt(p.name, 4, y + 1, '#fff', 5); txt(`${p.hp}`, 44, y + 1, '#fff', 5);
+    R(70, y - 3, 30, 2, '#0b0f3a'); R(70, y - 3, 30 * fill[i], 2, fill[i] >= 1 ? '#ffe14d' : '#4fc1c6');
+  });
+  txt(cyc >= 44 && cyc < 50 ? 'Claw!' : 'Attack', 106, 85, '#fff', 5);
 }
 function gamebookTex(renderer) {
   return canvasTex(400, 540, (g, w, h) => {
@@ -72,7 +190,15 @@ function gamebookTex(renderer) {
     g.fillStyle = '#fff'; g.font = '800 46px Fraunces, Georgia, serif'; g.fillText('Choose', 60, 380); g.fillText('your path', 60, 432);
   }, renderer);
 }
-function windowTex(renderer) {
+function drawCow(g, x, y, s = 1, tilt = 0) {
+  g.save(); g.translate(x, y); g.rotate(tilt); g.scale(s, s);
+  g.fillStyle = '#f4f1ea'; g.fillRect(-11, -8, 22, 10); g.fillRect(9, -11, 7, 7);
+  g.fillStyle = '#1d1838'; g.fillRect(-7, -8, 6, 5); g.fillRect(2, -5, 5, 4); g.fillRect(12, -12, 3, 2);
+  g.fillStyle = '#f2a7b5'; g.fillRect(13, -6, 4, 3);
+  g.fillStyle = '#f4f1ea'; [-10, -5, 4, 8].forEach(lx => g.fillRect(lx, 2, 2, 5));
+  g.restore();
+}
+function windowBase(renderer) {
   return canvasTex(256, 320, (g, w, h) => {
     const grd = g.createLinearGradient(0, 0, 0, h);
     grd.addColorStop(0, '#0b0f2e'); grd.addColorStop(1, '#2b3a78');
@@ -81,6 +207,8 @@ function windowTex(renderer) {
     g.fillStyle = '#fff6d8'; g.beginPath(); g.arc(w * .7, h * .25, 26, 0, 7); g.fill();
     g.fillStyle = '#0b0f2e'; g.beginPath(); g.arc(w * .7 + 12, h * .25 - 6, 24, 0, 7); g.fill();
     g.fillStyle = '#141a3d'; g.beginPath(); g.moveTo(0, h); [[0, h * .8], [40, h * .78], [60, h * .7], [90, h * .74], [130, h * .66], [170, h * .72], [210, h * .68], [256, h * .76], [256, h]].forEach(([x, y]) => g.lineTo(x, y)); g.fill();
+    g.fillStyle = '#1c2450'; g.fillRect(0, h * .9, w, h * .1);
+    g.fillStyle = '#3a2a1e'; for (let x = 6; x < w; x += 22) g.fillRect(x, h * .86, 4, h * .1); g.fillRect(0, h * .89, w, 3);
   }, renderer);
 }
 function rugTex(renderer) {
@@ -119,7 +247,12 @@ function buildRoom(scene, renderer) {
   const rail = box(14, .05, .07, std({ color: '#6b4a2f', roughness: .6 })); rail.position.set(0, .92, -2.26); scene.add(rail);
 
   const win = new THREE.Group(); win.position.set(-.35, 1.95, -2.27); scene.add(win);
-  const pane = mesh(new THREE.PlaneGeometry(.9, 1.1), new THREE.MeshBasicMaterial({ map: windowTex(renderer) }), { cast: false, receive: false });
+  // the window is a live canvas: a field, a cow, and (later) visitors
+  const winBase = windowBase(renderer); disposables.push(winBase);
+  const windowCanvas = document.createElement('canvas'); windowCanvas.width = 256; windowCanvas.height = 320;
+  const winTex = new THREE.CanvasTexture(windowCanvas); winTex.colorSpace = THREE.SRGBColorSpace; disposables.push(winTex);
+  windowCanvas.base = winBase.image;
+  const pane = mesh(new THREE.PlaneGeometry(.9, 1.1), new THREE.MeshBasicMaterial({ map: winTex }), { cast: false, receive: false });
   disposables.push(pane.material); pane.position.z = .005; win.add(pane);
   const frameMat = std({ color: '#efe6d6', roughness: .6 });
   [[0, .58, 1.02, .07], [0, -.58, 1.02, .07], [-.48, 0, .07, 1.2], [.48, 0, .07, 1.2], [0, 0, .04, 1.1], [0, 0, .9, .04]].forEach(([x, y, w, h]) => { const b = box(w, h, .06, frameMat); b.position.set(x, y, .03); win.add(b); });
@@ -154,8 +287,22 @@ function buildRoom(scene, renderer) {
     }
   };
   fillShelf(levels[0], -.75, .72);
-  fillShelf(levels[1], -.75, -.05); fillShelf(levels[1], .25, .74);
+  fillShelf(levels[1], -.75, -.3); fillShelf(levels[1], .36, .74);
   fillShelf(levels[3], .05, .74);
+
+  // a baby's stacking-ring toy and a toy block, top left (life as a parent)
+  const baby = new THREE.Group(); baby.position.set(-.42, levels[3] + .02, .02); shelf.add(baby);
+  const toyM = c => std({ color: c, roughness: .35, metalness: 0 });
+  const tbase = mesh(new THREE.CylinderGeometry(.075, .085, .03, 32), toyM('#f4ecd8')); tbase.position.y = .015; baby.add(tbase);
+  const pole = mesh(new THREE.CylinderGeometry(.012, .012, .2, 12), toyM('#f4ecd8')); pole.position.y = .13; baby.add(pole);
+  ['#ff5a6e', '#ff9f43', '#ffcf4d', '#2ec4b6', '#5b43d6'].forEach((c, i) => {
+    const r = .065 - i * .009;
+    const ring = mesh(new THREE.TorusGeometry(r, .02 - i * .0012, 14, 36), toyM(c)); ring.rotation.x = Math.PI / 2; ring.position.y = .05 + i * .036; baby.add(ring);
+  });
+  const knobT = mesh(new THREE.SphereGeometry(.03, 20, 14), toyM('#ff5a6e')); knobT.position.y = .245; baby.add(knobT);
+  const blockTex = canvasTex(128, 128, (g, w, h) => { g.fillStyle = '#ffcf4d'; g.fillRect(0, 0, w, h); g.strokeStyle = '#ff5a6e'; g.lineWidth = 10; g.strokeRect(8, 8, w - 16, h - 16); g.fillStyle = '#5b43d6'; g.font = '800 84px Fraunces, Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('A', w / 2, h / 2 + 6); }, renderer);
+  const block = box(.075, .075, .075, std({ map: blockTex, roughness: .5 })); block.position.set(.17, .0375, .03); block.rotation.y = .5; baby.add(block);
+  tag(baby, 'baby');
 
   // the favourite books, eye level
   let bx = -.72;
@@ -171,19 +318,36 @@ function buildRoom(scene, renderer) {
   });
   fillShelf(levels[2], bx + .02, .74);
 
-  // dragon figurine on the shelf
+  // dragon figurine on the shelf (for Robin Hobb): a serpentine neck and tail
+  // made of overlapping spheres along curves, membrane wings and a round plinth
   const dragon = new THREE.Group();
-  const scale = std({ color: '#2a9d8f', roughness: .35, metalness: .55 });
-  const wingM = std({ color: '#5b43d6', roughness: .45, metalness: .3, side: THREE.DoubleSide });
-  const body = mesh(new THREE.SphereGeometry(.09, 24, 16), scale); body.scale.set(1.2, .9, .8); body.position.y = .1; dragon.add(body);
-  const neck = mesh(new THREE.CylinderGeometry(.03, .045, .16, 12), scale); neck.position.set(.08, .2, 0); neck.rotation.z = -.6; dragon.add(neck);
-  const head = mesh(new THREE.ConeGeometry(.045, .12, 12), scale); head.position.set(.15, .27, 0); head.rotation.z = -1.9; dragon.add(head);
-  const tail = mesh(new THREE.ConeGeometry(.035, .22, 12), scale); tail.position.set(-.15, .06, 0); tail.rotation.z = 1.9; dragon.add(tail);
-  const wingShape = new THREE.Shape(); wingShape.moveTo(0, 0); wingShape.lineTo(-.06, .2); wingShape.lineTo(-.2, .12); wingShape.lineTo(-.16, .04); wingShape.lineTo(0, 0);
-  [-1, 1].forEach(sd => { const w = mesh(new THREE.ShapeGeometry(wingShape), wingM); w.position.set(0, .14, sd * .05); w.rotation.y = sd * .5; dragon.add(w); });
-  [[-.05, .04], [.05, .04], [-.05, -.04], [.05, -.04]].forEach(([x, z]) => { const l = mesh(new THREE.CylinderGeometry(.015, .015, .06, 8), scale); l.position.set(x, .03, z); dragon.add(l); });
-  const plinth = box(.3, .03, .16, std({ color: '#1d1838', roughness: .4 })); plinth.position.y = .015; dragon.add(plinth);
-  dragon.position.set(.1, levels[1] + .02, .03); dragon.rotation.y = .4; shelf.add(dragon); tag(dragon, 'dragon');
+  const scale = std({ color: '#2a9d8f', roughness: .32, metalness: .6 });
+  const wingM = std({ color: '#5b43d6', roughness: .4, metalness: .35, side: THREE.DoubleSide });
+  const gold = std({ color: '#e9c46a', roughness: .3, metalness: .85 });
+  const sphere = new THREE.SphereGeometry(1, 20, 14); disposables.push(sphere);
+  const ball = (p, r, m = scale, sc = [1, 1, 1]) => { const b = new THREE.Mesh(sphere, m); b.castShadow = true; b.position.copy(p); b.scale.set(r * sc[0], r * sc[1], r * sc[2]); dragon.add(b); return b; };
+  const chain = (pts, r0, r1, n) => { const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))); for (let i = 0; i <= n; i++) ball(c.getPoint(i / n), r0 + (r1 - r0) * (i / n)); };
+  ball(new THREE.Vector3(0, .11, 0), .075, scale, [1.45, 1, 1]);
+  chain([[.07, .13, 0], [.11, .2, 0], [.12, .27, 0], [.16, .31, 0]], .046, .028, 10);
+  const head = ball(new THREE.Vector3(.19, .315, 0), .036, scale, [1.6, .85, .9]); head.rotation.z = -.15;
+  const snout = mesh(new THREE.ConeGeometry(.018, .05, 12), scale); snout.position.set(.25, .305, 0); snout.rotation.z = -Math.PI / 2 - .1; dragon.add(snout);
+  [-1, 1].forEach(sd => {
+    const horn = mesh(new THREE.ConeGeometry(.008, .06, 8), gold); horn.position.set(.17, .35, sd * .015); horn.rotation.set(sd * .2, 0, .9); dragon.add(horn);
+    const eye = mesh(new THREE.SphereGeometry(.006, 8, 6), std({ color: '#ffcf4d', emissive: '#ffcf4d', emissiveIntensity: .6 }), { cast: false }); eye.position.set(.215, .325, sd * .022); dragon.add(eye);
+  });
+  chain([[-.08, .1, 0], [-.17, .06, .04], [-.25, .06, .1], [-.29, .1, .14]], .042, .012, 14);
+  const tip = mesh(new THREE.ConeGeometry(.016, .04, 8), gold); tip.position.set(-.3, .13, .15); tip.rotation.z = .6; dragon.add(tip);
+  const wingShape = new THREE.Shape();
+  wingShape.moveTo(0, 0); wingShape.lineTo(-.04, .17); wingShape.lineTo(-.24, .22);
+  wingShape.quadraticCurveTo(-.2, .14, -.17, .11); wingShape.quadraticCurveTo(-.13, .12, -.11, .07); wingShape.quadraticCurveTo(-.06, .08, 0, 0);
+  [-1, 1].forEach(sd => {
+    const w = mesh(new THREE.ShapeGeometry(wingShape, 12), wingM); w.position.set(.02, .15, sd * .04); w.rotation.set(sd * -.75, sd * .15, 0); dragon.add(w);
+  });
+  [[.05, .05], [-.05, .05], [.05, -.05], [-.05, -.05]].forEach(([x, z]) => { ball(new THREE.Vector3(x, .045, z), .018, scale, [1, 2, 1]); ball(new THREE.Vector3(x + .01, .025, z), .016, gold, [1.4, .6, 1.2]); });
+  const plinth = mesh(new THREE.CylinderGeometry(.2, .21, .025, 40), std({ color: '#1d1838', roughness: .35, metalness: .3 })); plinth.position.y = .0125; dragon.add(plinth);
+  const rim = mesh(new THREE.TorusGeometry(.205, .006, 8, 48), gold); rim.rotation.x = Math.PI / 2; rim.position.y = .025; dragon.add(rim);
+  dragon.scale.setScalar(.82);
+  dragon.position.set(.02, levels[1] + .02, .01); dragon.rotation.y = .35; shelf.add(dragon); tag(dragon, 'dragon');
 
   // desk + chair
   const deskMat = std({ map: woodTex(renderer, '#7a5236', 3), roughness: .55 });
@@ -194,13 +358,13 @@ function buildRoom(scene, renderer) {
   const knob = mesh(new THREE.SphereGeometry(.018, 12, 8), std({ color: '#e9c46a', metalness: .8, roughness: .3 })); knob.position.set(.62, .64, .37); desk.add(knob);
 
   const chairMat = std({ color: '#ff5a6e', roughness: .85 });
-  const chair = new THREE.Group(); chair.position.set(1.75, 0, -.85); chair.rotation.y = -.75; scene.add(chair);
+  const chair = new THREE.Group(); chair.position.set(1.2, 0, -.98); chair.rotation.y = .5; scene.add(chair);
   const seat = box(.5, .08, .48, chairMat); seat.position.y = .46; chair.add(seat);
   const cb = box(.5, .5, .07, chairMat); cb.position.set(0, .74, .22); cb.rotation.x = -.12; chair.add(cb);
   [[-.22, -.2], [.22, -.2], [-.22, .2], [.22, .2]].forEach(([x, z]) => { const l = box(.04, .44, .04, std({ color: '#1d1838', roughness: .5 })); l.position.set(x, .22, z); chair.add(l); });
 
   // CRT TV with an animated screen
-  const screenCanvas = document.createElement('canvas'); screenCanvas.width = 160; screenCanvas.height = 120;
+  const screenCanvas = document.createElement('canvas'); screenCanvas.width = 256; screenCanvas.height = 192;
   const screenTex = new THREE.CanvasTexture(screenCanvas); screenTex.colorSpace = THREE.SRGBColorSpace; screenTex.magFilter = THREE.NearestFilter;
   disposables.push(screenTex);
   const tv = new THREE.Group(); tv.position.set(-.5, .785, -.02); tv.rotation.y = .18; desk.add(tv);
@@ -208,7 +372,7 @@ function buildRoom(scene, renderer) {
   const tvBody = box(.62, .5, .5, shell); tvBody.position.y = .25; tv.add(tvBody);
   const tvBack = box(.42, .34, .25, shell); tvBack.position.set(0, .24, -.3); tv.add(tvBack);
   const bezel = box(.5, .4, .02, std({ color: '#1c1b22', roughness: .3 })); bezel.position.set(-.04, .26, .255); tv.add(bezel);
-  const screenMat = new THREE.MeshStandardMaterial({ map: screenTex, emissiveMap: screenTex, emissive: '#ffffff', emissiveIntensity: 1.1, roughness: .15, metalness: 0 });
+  const screenMat = new THREE.MeshBasicMaterial({ map: screenTex }); // glowing glass: no highlights from the room's lights
   disposables.push(screenMat);
   const screen = mesh(new THREE.PlaneGeometry(.44, .33), screenMat, { cast: false }); screen.position.set(-.04, .26, .267); tv.add(screen);
   [.1, .2].forEach((y, i) => { const k = mesh(new THREE.CylinderGeometry(.022, .022, .02, 16), std({ color: i ? '#5b43d6' : '#ff5a6e', roughness: .4 })); k.rotation.x = Math.PI / 2; k.position.set(.255, y + .1, .26); tv.add(k); });
@@ -216,12 +380,21 @@ function buildRoom(scene, renderer) {
   tag(tv, 'tv');
 
   // cartridges
+  // games: a neat stack of cases next to the TV, spines facing the room
+  const caseShell = std({ color: '#1d1b24', roughness: .45 });
   STUDY.filter(o => o.kind === 'game').forEach((o, i) => {
     const g = new THREE.Group();
-    const shellM = std({ color: '#3a3a44', roughness: .5 });
-    const label = std({ map: labelTex(renderer, o.c, o.tag), roughness: .55 });
-    const c = box(.1, .13, .022, [shellM, shellM, shellM, shellM, label, shellM]); c.position.y = .065; g.add(c);
-    g.position.set(-.08 + i * .125, .785, .12 + i * .01); g.rotation.set(-.12, -.1 + i * .08, 0);
+    const spine = std({ map: canvasTex(512, 64, (c, w, h) => {
+      c.fillStyle = '#15131b'; c.fillRect(0, 0, w, h);
+      c.fillStyle = o.c; c.fillRect(0, 0, 92, h); c.fillRect(0, h - 6, w, 6);
+      c.fillStyle = '#fff'; c.font = '800 30px Fraunces, Georgia, serif'; c.textBaseline = 'middle'; c.textAlign = 'center';
+      c.fillText(o.tag, 46, h / 2);
+      c.textAlign = 'left'; c.font = '700 30px Literata, Georgia, serif'; c.fillText(o.en[0].toUpperCase(), 116, h / 2 + 1);
+    }, renderer), roughness: .4 });
+    const cover = std({ map: labelTex(renderer, o), roughness: .4 });
+    const c = box(.13, .017, .18, [caseShell, caseShell, cover, caseShell, spine, caseShell]); c.position.y = .0085; g.add(c);
+    g.position.set(.04 + [0, .002, -.002][i], .785 + i * .0175, .12);
+    g.rotation.y = [-.02, .015, -.01][i];
     desk.add(g); tag(g, o.id);
   });
 
@@ -250,7 +423,88 @@ function buildRoom(scene, renderer) {
   const glow = new THREE.PointLight('#ffb347', 1.4, 3.5, 2); glow.position.set(-.38, .4, .05); lamp.add(glow);
   tag(lamp, 'lamp');
 
-  return { objects, disposables, screenCanvas, screenTex, spot, glow, bulbMat, tvGlow, screenMat };
+  // game table: D&D (a DM screen and a d20) and Magic (deck box and cards)
+  const table = new THREE.Group(); table.position.set(-.95, 0, -.35); scene.add(table);
+  const tWood = std({ map: woodTex(renderer, '#4a301e', 2), roughness: .5 });
+  const tTop = mesh(new THREE.CylinderGeometry(.5, .5, .04, 48), tWood); tTop.position.y = .46; table.add(tTop);
+  const tLeg = mesh(new THREE.CylinderGeometry(.05, .08, .44, 16), tWood); tLeg.position.y = .22; table.add(tLeg);
+  const tFoot = mesh(new THREE.CylinderGeometry(.22, .24, .03, 32), tWood); tFoot.position.y = .015; table.add(tFoot);
+
+  const dnd = new THREE.Group(); dnd.position.set(-.12, .48, -.12); table.add(dnd);
+  const screenTex2 = canvasTex(256, 128, (g, w, h) => {
+    g.fillStyle = '#7a2e3a'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#e9c46a'; g.lineWidth = 4; g.strokeRect(6, 6, w - 12, h - 12);
+    g.fillStyle = '#e9c46a';
+    for (let i = 0; i < 3; i++) { const cx = 42 + i * 86; g.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 - Math.PI / 2; g[k ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * 22, h / 2 + Math.sin(a) * 22); } g.closePath(); g.fill(); g.fillStyle = '#7a2e3a'; g.font = '800 16px Fraunces, serif'; g.textAlign = 'center'; g.fillText('20', cx, h / 2 + 6); g.fillStyle = '#e9c46a'; }
+  }, renderer);
+  const screenMatDnd = std({ map: screenTex2, roughness: .6 });
+  const panelBack = std({ color: '#2b1f2a', roughness: .7 });
+  [-1, 0, 1].forEach(i => {
+    const p = box(.2, .16, .008, [panelBack, panelBack, panelBack, panelBack, screenMatDnd, panelBack]);
+    p.position.set(i * .19, .08, Math.abs(i) * .05); p.rotation.y = -i * .45; dnd.add(p);
+  });
+  const d20 = new THREE.Group(); d20.position.set(.08, .055, .18); dnd.add(d20);
+  const dieGeo = new THREE.IcosahedronGeometry(.05, 0); disposables.push(dieGeo);
+  const die = new THREE.Mesh(dieGeo, std({ color: '#c1121f', roughness: .25, metalness: .1, flatShading: true })); die.castShadow = true; d20.add(die);
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(dieGeo), new THREE.LineBasicMaterial({ color: '#e9c46a' }));
+  disposables.push(edges.geometry, edges.material); d20.add(edges);
+  tag(dnd, 'd20'); dnd.userData.die = d20;
+
+  const mtg = new THREE.Group(); mtg.position.set(.12, .48, .12); mtg.rotation.y = -.25; table.add(mtg);
+  const cardBack = canvasTex(126, 176, (g, w, h) => {
+    g.fillStyle = '#1d1838'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#5b43d6'; g.fillRect(8, 8, w - 16, h - 16);
+    const grd = g.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, 50); grd.addColorStop(0, '#ffcf4d'); grd.addColorStop(1, 'rgba(255,207,77,0)');
+    g.fillStyle = grd; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#ffcf4d'; g.lineWidth = 3; g.beginPath(); g.arc(w / 2, h / 2, 26, 0, 6.28); g.stroke();
+    for (let k = 0; k < 5; k++) { const a = k * 2 * Math.PI / 5 - Math.PI / 2; g.fillStyle = ['#fff6d8', '#4fc1c6', '#1d1838', '#ff5a6e', '#2a9d8f'][k]; g.beginPath(); g.arc(w / 2 + Math.cos(a) * 26, h / 2 + Math.sin(a) * 26, 8, 0, 6.28); g.fill(); }
+  }, renderer);
+  const cardMat = std({ map: cardBack, roughness: .45 });
+  const cardEdge = std({ color: '#f4ecd8', roughness: .8 });
+  for (let i = 0; i < 6; i++) { // the library, face down
+    const c = box(.088, .0018, .123, [cardEdge, cardEdge, cardMat, cardEdge, cardEdge, cardEdge]);
+    c.position.set(.2 + rand(-.002, .002), .001 + i * .002, .14); c.rotation.y = .1 + rand(-.03, .03); mtg.add(c);
+  }
+  ['mtg-garnet.jpg', 'mtg-vivi.jpg', 'mtg-astarion.jpg'].forEach((f, i) => { // the hand, face up and fanned
+    const face = std({ map: imgTex(renderer, 300, 420, f, (g, w, h, im) => { g.fillStyle = '#1d1838'; g.fillRect(0, 0, w, h); if (im) drawCover(g, im, 0, 0, w, h); }), roughness: .35 });
+    const c = box(.088, .0018, .123, [cardEdge, cardEdge, face, cardEdge, cardEdge, cardMat]);
+    c.position.set(-.08 + i * .07, .002 + i * .0021, .06 + Math.abs(i - 1) * .014); c.rotation.y = (1 - i) * .2; mtg.add(c);
+  });
+  const deckBox = box(.075, .1, .05, std({ color: '#2a9d8f', roughness: .4, metalness: .2 })); deckBox.position.set(.24, .05, -.05); mtg.add(deckBox);
+  const deckLid = box(.077, .03, .052, std({ color: '#e9c46a', roughness: .3, metalness: .6 })); deckLid.position.set(.24, .1, -.05); mtg.add(deckLid);
+  tag(mtg, 'mtg');
+
+  // a steaming cup of coffee (one of three or four a day)
+  const coffee = new THREE.Group(); coffee.position.set(-.3, .48, .16); table.add(coffee);
+  const mugM = std({ color: '#fbfaf6', roughness: .25 });
+  const mug = mesh(new THREE.CylinderGeometry(.042, .038, .09, 32, 1, true), mugM); mug.material.side = THREE.DoubleSide; mug.position.y = .045; coffee.add(mug);
+  const mugBottom = mesh(new THREE.CircleGeometry(.038, 32), mugM); mugBottom.rotation.x = -Math.PI / 2; mugBottom.position.y = .002; coffee.add(mugBottom);
+  const brew = mesh(new THREE.CircleGeometry(.039, 32), std({ color: '#3b2314', roughness: .15 }), { cast: false }); brew.rotation.x = -Math.PI / 2; brew.position.y = .075; coffee.add(brew);
+  const handle = mesh(new THREE.TorusGeometry(.024, .007, 10, 24, Math.PI * 1.2), mugM); handle.position.set(.045, .047, 0); handle.rotation.z = -Math.PI * .6; coffee.add(handle);
+  const stripe = mesh(new THREE.CylinderGeometry(.0425, .0415, .012, 32, 1, true), std({ color: '#ff5a6e', roughness: .3 })); stripe.position.y = .06; coffee.add(stripe);
+  const steamTex = canvasTex(64, 128, (g, w, h) => {
+    const grd = g.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w / 2); grd.addColorStop(0, 'rgba(255,255,255,.9)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grd; g.scale(1, 2); g.beginPath(); g.arc(w / 2, h / 4, w / 2, 0, 7); g.fill();
+  }, renderer);
+  const steam = [];
+  for (let i = 0; i < 4; i++) {
+    const m = new THREE.SpriteMaterial({ map: steamTex, transparent: true, opacity: 0, depthWrite: false }); disposables.push(m);
+    const sp = new THREE.Sprite(m); sp.scale.set(.05, .1, 1); sp.userData.phase = i / 4; coffee.add(sp); steam.push(sp);
+  }
+  tag(coffee, 'coffee');
+
+  // pass the steam out for animating
+  objects.coffee.userData.steam = steam;
+
+  // a UFO poster above the desk
+  const poster = new THREE.Group(); poster.position.set(1.62, 1.78, -2.285); poster.rotation.z = -.025; scene.add(poster);
+  const pMat = std({ map: imgTex(renderer, 295, 411, 'poster.jpg', (g, w, h, im) => { g.fillStyle = '#cfd8c8'; g.fillRect(0, 0, w, h); if (im) drawCover(g, im, 0, 0, w, h); }), roughness: .55 });
+  const sheet = mesh(new THREE.PlaneGeometry(.52, .72), pMat, { cast: false }); sheet.position.z = .004; poster.add(sheet);
+  const tape = std({ color: '#f1e3b5', roughness: .9, transparent: true, opacity: .85 });
+  [[-.24, .34, .5], [.24, .34, -.5], [-.24, -.34, -.5], [.24, -.34, .5]].forEach(([x, y, r]) => { const tp = mesh(new THREE.PlaneGeometry(.09, .03), tape, { cast: false }); tp.position.set(x, y, .006); tp.rotation.z = r; poster.add(tp); });
+  tag(poster, 'xfiles');
+
+  return { objects, disposables, screenCanvas, screenTex, spot, glow, bulbMat, tvGlow, screenMat, windowCanvas, windowTex: winTex, winWorld: win.position.clone() };
 }
 
 export default function Study3D({ st, update, lang, onLeave, still }) {
@@ -261,6 +515,8 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
   const [sel, setSel] = useState(null);
   const [hover, setHover] = useState(null);
   const [ready, setReady] = useState(false);
+  const [roll, setRoll] = useState(null);
+  const [ufo, setUfo] = useState(false);
   const stRef = useRef(st); stRef.current = st;
   const langRef = useRef(lang); langRef.current = lang;
   const t = UI[lang], page = PAGES.nook[lang];
@@ -276,6 +532,11 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
     }));
     setSel(id);
     api.current.focus?.(id, o);
+    if (id === 'd20') {
+      const n = 1 + Math.floor(Math.random() * 20);
+      setRoll(null); api.current.roll?.();
+      clearTimeout(api.current.rollT); api.current.rollT = setTimeout(() => setRoll(n), still ? 0 : 950);
+    }
   };
   const selectRef = useRef(select); selectRef.current = select;
 
@@ -332,10 +593,12 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
     const focus = (id) => {
       if (!id) { goal.pos.copy(home.pos); goal.look.copy(home.look); return; }
       const g = objects[id]; const box3 = new THREE.Box3().setFromObject(g);
+      if (byId(id).kind === 'game') box3.setFromObject(objects.tv).expandByObject(g); // the cover shows on the screen
       const c = box3.getCenter(new THREE.Vector3()), size = box3.getSize(new THREE.Vector3()).length();
       const dist = Math.max(.75, size * 2.2) * (aspect < 1.1 ? 1.5 : 1);
       goal.look.copy(c);
-      goal.pos.set(c.x + .05, c.y + .15, c.z + dist);
+      if (id === 'mtg') goal.pos.set(c.x + .05, c.y + dist * .8, c.z + dist * .65); // cards lie flat: look from above
+      else goal.pos.set(c.x + .05, c.y + .15, c.z + dist);
     };
     api.current.focus = (id) => { focus(id); api.current.selected = id; };
 
@@ -347,24 +610,69 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
     const sctx = room.screenCanvas.getContext('2d');
     let tvFrame = 0;
     const drawScreen = () => {
-      const w = 160, h = 120, g = sctx, cart = STUDY.find(o => o.kind === 'game' && o.id === api.current.selected);
-      g.fillStyle = '#0d0b24'; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 24; i++) { g.fillStyle = (i + tvFrame) % 7 ? '#2b3a78' : '#ffcf4d'; g.fillRect((i * 37 + tvFrame * 2) % w, (i * 23) % 70, 2, 2); }
-      g.fillStyle = '#2a9d8f'; g.fillRect(0, 92, w, 28);
-      g.fillStyle = '#1d6f66'; for (let x = -16; x < w; x += 16) g.fillRect((x + tvFrame * 3) % (w + 16) - 8, 92, 8, 4);
-      if (cart) {
-        g.fillStyle = cart.c; g.fillRect(30, 28, 100, 44);
-        g.fillStyle = '#fff'; g.font = 'bold 26px monospace'; g.textAlign = 'center'; g.fillText(cart.tag, 80, 60);
-        g.font = 'bold 9px monospace'; g.fillText(tvFrame % 10 < 6 ? 'PRESS START' : '', 80, 86);
-      } else {
-        const hx = 56 + Math.sin(tvFrame / 3) * 3;
-        g.fillStyle = '#ff5a6e'; g.fillRect(hx, 72, 12, 14); g.fillStyle = '#ffcf4d'; g.fillRect(hx + 2, 64, 8, 8);
-        g.fillStyle = '#5b43d6'; g.fillRect(100, 70 + (tvFrame % 2) * 2, 16, 16); g.fillStyle = '#fff'; g.fillRect(104, 74 + (tvFrame % 2) * 2, 3, 3);
-      }
-      for (let y = 0; y < h; y += 2) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, y, w, 1); }
+      const w = 256, h = 192, g = sctx, cart = STUDY.find(o => o.kind === 'game' && o.id === api.current.selected);
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      if (cart) { // the cartridge's cover, as a title screen
+        const im = loadImg(GAME_IMG[cart.id]);
+        g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+        if (imgReady(im)) drawCover(g, im, 0, 0, w, h, .5, .4); else drawGameArt(g, cart.id, 0, 0, w, h, tvFrame);
+        g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, h - 30, w, 30);
+        g.fillStyle = '#fff'; g.font = 'bold 16px monospace'; g.textAlign = 'center'; g.fillText(tvFrame % 10 < 6 ? 'PRESS START' : '', w / 2, h - 10);
+      } else drawBattle(g, w, h, tvFrame);
+      for (let y = 0; y < h; y += 3) { g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, y, w, 1); }
       room.screenTex.needsUpdate = true; tvFrame++;
     };
     drawScreen();
+
+    // the window, and the UFO that turns up if you stay a while
+    const wctx = room.windowCanvas.getContext('2d');
+    const COW = { x: 184, y: 290 }, HOVER = 196;
+    const ease = x => (x < .5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2);
+    const ufoLight = new THREE.PointLight('#62ff9b', 0, 4.5, 1.6);
+    ufoLight.position.copy(room.winWorld).add(new THREE.Vector3(.1, -.2, .35)); scene.add(ufoLight);
+    const UFO_LEN = 7.8;
+    const drawWindow = (t = -1, cowX = COW.x, step = 0) => {
+      const g = wctx, w = 256;
+      g.drawImage(room.windowCanvas.base, 0, 0);
+      let cy = COW.y, cs = 1, ct = 0, cowOn = true, beam = 0;
+      if (t >= 0) {
+        let ux = COW.x, uy = HOVER + Math.sin(t * 3) * 3;
+        if (t < 2.2) { const k = ease(t / 2.2); ux = -60 + (COW.x + 60) * k; uy = 40 + (HOVER - 40) * k; }
+        else if (t > 6.2) { const k = Math.min(1, (t - 6.2) / 1.2) ** 2; ux = COW.x + 170 * k; uy = HOVER - 260 * k; }
+        beam = t < 2.4 ? 0 : t < 2.9 ? (t - 2.4) / .5 : t < 5.6 ? 1 : t < 6.1 ? 1 - (t - 5.6) / .5 : 0;
+        if (t > 3) { const k = ease(Math.min(1, (t - 3) / 2.4)); cy = COW.y - (COW.y - HOVER - 8) * k; cs = 1 - .5 * k; ct = Math.sin(t * 4) * .5 * k; }
+        if (t > 5.4) cowOn = false;
+        if (beam > 0) {
+          const grd = g.createLinearGradient(0, uy, 0, COW.y + 10);
+          grd.addColorStop(0, `rgba(150,255,190,${.75 * beam})`); grd.addColorStop(1, `rgba(90,255,150,${.25 * beam})`);
+          g.fillStyle = grd; g.beginPath(); g.moveTo(ux - 13, uy + 8); g.lineTo(ux + 13, uy + 8); g.lineTo(ux + 40, COW.y + 10); g.lineTo(ux - 40, COW.y + 10); g.fill();
+          g.fillStyle = `rgba(120,255,170,${.35 * beam})`; g.beginPath(); g.ellipse(ux, COW.y + 9, 36, 6, 0, 0, 7); g.fill();
+        }
+        if (cowOn) drawCow(g, COW.x, cy, cs * 1.4, ct);
+        // the saucer
+        g.save(); g.translate(ux, uy); g.scale(1.45, 1.45); g.translate(-ux, -uy);
+        g.fillStyle = `rgba(140,255,190,${.35 + .4 * beam})`; g.beginPath(); g.ellipse(ux, uy + 5, 14, 4, 0, 0, 7); g.fill();
+        g.fillStyle = '#9aa6b8'; g.beginPath(); g.ellipse(ux, uy, 32, 9, 0, 0, 7); g.fill();
+        g.fillStyle = '#cfd7e3'; g.beginPath(); g.ellipse(ux, uy - 2, 30, 6, 0, 0, 7); g.fill();
+        g.fillStyle = 'rgba(160,255,210,.85)'; g.beginPath(); g.ellipse(ux, uy - 6, 12, 9, 0, Math.PI, 0); g.fill();
+        for (let i = 0; i < 6; i++) { g.fillStyle = (i + Math.floor(t * 2.5)) % 3 ? '#ffcf4d' : '#ff5a6e'; g.fillRect(ux - 25 + i * 10, uy + 1, 3, 3); }
+        g.restore();
+      } else if (cowX !== null) drawCow(g, cowX, COW.y - Math.abs(Math.sin(step)) * 2, 1.4, Math.sin(step) * .04);
+      room.windowTex.needsUpdate = true;
+      ufoLight.intensity = 2.6 * beam;
+    };
+    drawWindow();
+    // The visit comes 10 s after you enter, then again every so often: each
+    // time a new cow wanders in once the last one is gone.
+    // ?ufo=3 in the address changes the first wait (handy for a demo).
+    const ufoQ = new URLSearchParams(location.search).get('ufo');
+    const UFO_FIRST = ufoQ !== null && !isNaN(+ufoQ) ? +ufoQ : 10, UFO_AGAIN = 24, WALK = 4.5;
+    let roomTime = 0, ufoT = -1, nextUfo = UFO_FIRST, walkT = -1, visits = 0, ufoCam = false;
+    const camToWindow = () => {
+      const c = room.winWorld;
+      goal.look.copy(c);
+      goal.pos.set(c.x + .1, c.y - .15, c.z + (aspect < 1.1 ? 3.1 : 2.2));
+    };
 
     // spine titles follow the language
     api.current.relabel = () => {
@@ -378,6 +686,10 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
       }));
     };
     api.current.relabel();
+
+    // the d20 hops and tumbles when rolled
+    let rollLeft = 0; const spinAxis = new THREE.Vector3();
+    api.current.roll = () => { rollLeft = still ? 0 : .9; spinAxis.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize(); };
 
     // hover & click
     const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), par = new THREE.Vector2();
@@ -434,7 +746,7 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
     const tick = now => {
       raf = requestAnimationFrame(tick);
       if (!visible || document.hidden) { last = now; return; }
-      const dt = Math.min(.1, (now - last) / 1000); last = now;
+      const rawDt = (now - last) / 1000, dt = Math.min(.1, rawDt); last = now;
       const k = still ? 1 : 1 - Math.exp(-dt * 3.2);
       const sway = still || api.current.selected ? 0 : 1;
       const target = goal.pos.clone().add(new THREE.Vector3(par.x * .35 * sway, -par.y * .18 * sway, 0));
@@ -453,10 +765,22 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
         const o = byId(id), isSel = id === api.current.selected;
         const hp = g.userData.home;
         if (o.kind === 'book') g.position.z += ((hp.z + (isSel ? .12 : id === hovered ? .03 : 0)) - g.position.z) * Math.min(1, dt * 8);
-        if (o.kind === 'game') g.position.y += ((hp.y + (isSel ? .05 : 0)) - g.position.y) * Math.min(1, dt * 8);
         if (id === 'dragon') g.rotation.y = isSel && !still ? g.rotation.y + dt * .8 : g.rotation.y + (g.userData.homeRot.y - g.rotation.y) * Math.min(1, dt * 3);
         if (id === 'gamebook') g.rotation.x = (isSel ? -.35 : 0);
       });
+
+      objects.coffee.userData.steam.forEach(sp => {
+        const ph = (now / 2600 + sp.userData.phase) % 1;
+        sp.position.set(Math.sin(ph * 6 + sp.userData.phase * 9) * .012, .09 + ph * .16, 0);
+        sp.material.opacity = (still ? .25 : Math.sin(ph * Math.PI) * .32);
+        sp.scale.set(.04 + ph * .05, .08 + ph * .08, 1);
+      });
+      const dieG = objects.d20.userData.die;
+      if (rollLeft > 0) {
+        rollLeft = Math.max(0, rollLeft - dt);
+        dieG.rotateOnAxis(spinAxis, dt * 14 * (rollLeft / .9 + .2));
+        dieG.position.y = .055 + Math.sin(Math.PI * (1 - rollLeft / .9)) * .14;
+      }
 
       if (!still) {
         const p = dustGeo.attributes.position.array;
@@ -464,6 +788,27 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
         dustGeo.attributes.position.needsUpdate = true;
       }
       tvAcc += dt; if (tvAcc > .16) { tvAcc = 0; drawScreen(); }
+
+      if (!still) {
+        const real = Math.min(1, rawDt);
+        roomTime += real;
+        if (ufoT < 0 && walkT < 0 && roomTime > nextUfo) {
+          ufoT = 0; visits++;
+          if (visits === 1) { setUfo(true); if (!api.current.selected) { ufoCam = true; camToWindow(); } }
+        }
+        if (ufoT >= 0) {
+          ufoT += real; drawWindow(ufoT);
+          if (ufoT > UFO_LEN) {
+            ufoT = -1; walkT = 0; drawWindow(-1, null);
+            if (visits === 1) { setTimeout(() => setUfo(false), 1800); if (ufoCam && !api.current.selected) focus(null); }
+          }
+        } else if (walkT >= 0) { // a new cow ambles in from the left
+          walkT += real;
+          const k = Math.min(1, Math.max(0, (walkT - 1) / WALK));
+          drawWindow(-1, -30 + (COW.x + 30) * (1 - (1 - k) ** 2), k < 1 ? walkT * 9 : 0);
+          if (walkT > WALK + 1) { walkT = -1; nextUfo = roomTime + UFO_AGAIN; }
+        }
+      }
       renderer.render(scene, camera);
     };
     raf = requestAnimationFrame(tick);
@@ -497,8 +842,9 @@ export default function Study3D({ st, update, lang, onLeave, still }) {
         <h2>{page.t}</h2>
         <p className="lede">{page.body.replace(/<[^>]+>/g, '')}</p>
       </div>
+      <p className={`s3-ufo${ufo ? ' on' : ''}`} aria-live="polite">{ufo ? (lang === 'es' ? 'La verdad est\u00e1 ah\u00ed afuera.' : 'The truth is out there.') : ''}</p>
       <div className={`s3-card${s ? ' on' : ''}`} aria-live="polite" key={sel || 'none'}>
-        {s ? <><b>{s[lang][0]}</b><span>{text}</span>{all && <em>{t.studyAll}</em>}</> : <span>{t.studyHint}</span>}
+        {s ? <><b>{s[lang][0]}</b><span>{text}</span>{s.id === 'd20' && roll && <strong className={`roll${roll === 1 ? ' fail' : roll === 20 ? ' crit' : ''}`}>{s.roll[lang]} {roll}{roll === 20 ? '!' : '.'}{roll === 1 && <> {s.crit.fail[lang]}</>}{roll === 20 && <> {s.crit.win[lang]}</>}</strong>}{all && <em>{t.studyAll}</em>}</> : <span>{t.studyHint}</span>}
       </div>
       <div className="s3-bar">
         <span className="s3-count">{t.studyCount} {seen.length}/{STUDY.length}</span>

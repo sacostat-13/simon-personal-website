@@ -9,6 +9,13 @@ const Study3D = lazy(() => import('./components/Study3D.jsx'));
 
 const LINKEDIN = 'https://www.linkedin.com/in/simonacostatorres';
 const hashKey = () => decodeURIComponent(location.hash.slice(1));
+/* Update the address without relying on hashchange events: some hosts (and
+   sandboxed frames) don't deliver them, which left the start button dead. */
+const setHash = (k, replace) => {
+  if (hashKey() === k) return;
+  try { history[replace ? 'replaceState' : 'pushState'](null, '', `#${k}`); }
+  catch (e) { try { location.hash = k; } catch (e2) { /* ignore */ } }
+};
 
 function Motes() {
   const dots = useMemo(() => Array.from({ length: 18 }, () => ({
@@ -27,6 +34,7 @@ export default function App() {
   const [phase, setPhase] = useState('closed'); // closed → opening → open
   const phaseRef = useRef('closed');
   const [drawer, setDrawer] = useState(false);
+  const [summary, setSummary] = useState(false);
   const [toast, setToast] = useState(null);
   const [coverH, setCoverH] = useState(null);
   const [revealOn, setRevealOn] = useState(true);
@@ -82,6 +90,9 @@ export default function App() {
     curRef.current = k;
     setCur(k);
     const spread = x => x === 'nook' && isFull(stRef.current);
+    // every new page opens at its top (an instant jump: a smooth scroll gets
+    // cancelled on phones while the page turns and changes height)
+    if (prev && window.scrollY > 0) window.scrollTo(0, 0);
     if (prev && !still && !spread(k) && !spread(prev)) { busyRef.current = true; setRevealOn(false); setFlip({ prev, dir: dir || 'fwd' }); }
     else setRevealOn(true);
   }, [collect, still]);
@@ -96,12 +107,12 @@ export default function App() {
   const go = useCallback(k => {
     if (busyRef.current) return;
     trail.current.push(curRef.current);
-    if (hashKey() === k) show(k, 'fwd'); else { pending.current = 'fwd'; location.hash = k; }
+    setHash(k); show(k, 'fwd');
   }, [show]);
   const back = useCallback(() => {
     if (busyRef.current || !trail.current.length) return;
-    pending.current = 'back';
-    location.hash = trail.current.pop();
+    const k = trail.current.pop();
+    setHash(k); show(k, 'back');
   }, []);
   const restart = useCallback(() => { trail.current = []; go('begin'); }, [go]);
 
@@ -116,6 +127,14 @@ export default function App() {
     setTimeout(() => { phaseRef.current = 'open'; setPhase('open'); }, 1300);
   }, [mobile, show, still]);
 
+  /* The whole cover opens the book, not only its button, so a click that
+     lands a few pixels off (the cover tilts on hover) still works. */
+  const startReading = () => {
+    if (phaseRef.current !== 'closed') return;
+    setHash('begin', true);
+    openBook('begin');
+  };
+
   /* routing on the hash */
   useEffect(() => {
     const start = hashKey();
@@ -123,6 +142,7 @@ export default function App() {
     const onHash = () => {
       const k = hashKey() || 'begin';
       if (phaseRef.current === 'closed') { pending.current = null; openBook(k); return; }
+      if (k === curRef.current) return;
       let dir = pending.current;
       if (!dir) {
         const tr = trail.current;
@@ -131,21 +151,22 @@ export default function App() {
       pending.current = null;
       show(k, dir);
     };
+    addEventListener('popstate', onHash);
     addEventListener('hashchange', onHash);
-    return () => removeEventListener('hashchange', onHash);
+    return () => { removeEventListener('popstate', onHash); removeEventListener('hashchange', onHash); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* keyboard: 1–4 choose, Backspace goes back, Escape closes the satchel */
   useEffect(() => {
     const onKey = e => {
-      if (drawer) { if (e.key === 'Escape') setDrawer(false); return; }
+      if (drawer || summary) { if (e.key === 'Escape') { setDrawer(false); setSummary(false); } return; }
       if (phaseRef.current === 'closed' || e.metaKey || e.ctrlKey || e.altKey) return;
       if (/^[1-4]$/.test(e.key)) document.querySelectorAll('#R [data-choice]')[e.key - 1]?.click();
       else if (e.key === 'Backspace' || e.key === 'ArrowLeft') { e.preventDefault(); back(); }
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
-  }, [drawer, back]);
+  }, [drawer, summary, back]);
 
   useEffect(() => {
     document.documentElement.lang = st.lang;
@@ -159,7 +180,7 @@ export default function App() {
 
   const enterSecret = () => {
     setDrawer(false);
-    if (phaseRef.current === 'closed') { phaseRef.current = 'open'; setPhase('open'); location.hash = 'nook'; show('nook'); }
+    if (phaseRef.current === 'closed') { phaseRef.current = 'open'; setPhase('open'); setHash('nook'); show('nook'); }
     else go('nook');
   };
 
@@ -206,6 +227,7 @@ export default function App() {
               <button key={l} aria-pressed={st.lang === l} onClick={() => !busyRef.current && update(s => ({ ...s, lang: l }))}>{l.toUpperCase()}</button>
             ))}
           </div>
+          <button className="pill tldr" aria-haspopup="dialog" onClick={() => setSummary(true)}>{t.tldr}</button>
           <button className="pill" aria-haspopup="dialog" aria-controls="drawer" onClick={() => setDrawer(true)}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 8h14l-1 12H6z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>
             {t.satchel} <b>{st.items.length}</b>
@@ -229,23 +251,27 @@ export default function App() {
           {leaf}
           {phase !== 'open' && (
             <div className="cover" style={coverH ? { height: coverH } : null}>
-              <div className="face front">
+              <div className="face front" onClick={e => { if (!e.target.closest('.hurry')) startReading(); }}>
                 <div>
                   <small>{t.coverSmall}</small>
                   <h1>{t.coverTitle}</h1>
                   <p>{t.coverText}</p>
+                  <ul className="facts-row">{t.facts.map(f => <li key={f}>{f}</li>)}</ul>
+                </div>
+                <div className="cover-actions">
+                <button type="button" className="open-btn">
+                  {t.open} <span className="arrow" aria-hidden="true">{'\u2192'}</span>
+                </button>
+                <button type="button" className="hurry" onClick={() => setSummary(true)}>{t.hurry}</button>
                 </div>
                 <div className="art" aria-hidden="true" dangerouslySetInnerHTML={{ __html: OBJ_ART.cover }} />
-                <button className="open-btn" onClick={() => (hashKey() === 'begin' ? openBook('begin') : (location.hash = 'begin'))}>
-                  {t.open} <span aria-hidden="true">{'\u2192'}</span>
-                </button>
               </div>
               <div className="face back" aria-hidden="true"><span>{t.endpaper}</span></div>
             </div>
           )}
         </div>
       </main>
-      <footer>{t.footer} · <a href={LINKEDIN} rel="noopener" target="_blank">LinkedIn</a></footer>
+      <footer>{t.footer} · <button className="linkish" onClick={() => setSummary(true)}>{t.tldr}</button> · <a href={LINKEDIN} rel="noopener" target="_blank">LinkedIn</a></footer>
 
       <div className={`scrim${drawer ? ' on' : ''}`} onClick={() => setDrawer(false)} />
       <aside className={`drawer${drawer ? ' on' : ''}`} id="drawer" role="dialog" aria-modal="true" aria-labelledby="dT" tabIndex={-1} inert={!drawer}>
@@ -255,6 +281,17 @@ export default function App() {
         <SatchelList st={st} />
         {isFull(st) && <button className="secret-btn" onClick={enterSecret}>{'\u2731'} {t.enterSecret}</button>}
       </aside>
+      <div className={`scrim${summary ? ' on' : ''}`} onClick={() => setSummary(false)} />
+      <div className={`sheet${summary ? ' on' : ''}`} role="dialog" aria-modal="true" aria-labelledby="sT" inert={!summary}>
+        <button className="x" aria-label={t.summary.close} onClick={() => setSummary(false)}>×</button>
+        <h3 id="sT">{t.summary.title}</h3>
+        <p className="sheet-lead">{t.summary.lead}</p>
+        <dl>{t.summary.rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <div className="sheet-actions">
+          <a className="open-btn dark" href={LINKEDIN} target="_blank" rel="noopener">{t.summary.contact}</a>
+          <button className="ghost" onClick={() => { setSummary(false); startReading(); }}>{t.summary.start}</button>
+        </div>
+      </div>
       <div className={`toast${toast?.on ? ' on' : ''}`} role="status">
         <i>{toast?.g}</i><span dangerouslySetInnerHTML={{ __html: toast?.html || '' }} />
       </div>

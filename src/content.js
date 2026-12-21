@@ -25,7 +25,7 @@ export const UI = {
   en: {
     coverSmall: 'A choose-your-own-career adventure',
     coverTitle: 'The Many Paths of Simon Acosta Torres',
-    coverText: 'Engineering leader, recovering front-end developer and reader of far too many books. You decide what happens next.',
+    coverText: 'Engineering leader who helps teams ship. 10+ years building web products, now focused on Delivery Management and Scrum. You decide what happens next.',
     open: 'Open the book',
     endpaper: 'This book belongs to whoever reads it',
     satchel: 'Satchel', satchelTitle: 'Your satchel',
@@ -43,12 +43,28 @@ export const UI = {
     allRead: '<strong>You read every page.</strong> That\u2019s more attention than most resumes get. Thank you.',
     secretHint: 'Your satchel is full. Something behind the bookshelf just clicked.',
     footer: 'Built as a gamebook. Keys 1 to 4 pick a choice, Backspace turns back.',
+    facts: ['Open to Delivery Manager and Scrum Master roles', 'Developer + Scrum Master', '10+ years building for the web', 'Costa Rica, working remote'],
+    hurry: 'In a hurry? Read the 30-second version',
+    tldr: '30-second version',
+    summary: {
+      title: 'Simon in 30 seconds',
+      lead: 'An engineering leader who helps teams deliver. After 10+ years building web products for global brands, he moved from writing the code to running the process around it.',
+      rows: [
+        ['Looking for', 'Delivery Manager and Scrum Master roles, helping cross-functional squads ship high-quality software predictably.'],
+        ['What he does', 'Sprint planning, backlog refinement, stand-ups and retros, surfacing risks early, keeping Product and Engineering aligned.'],
+        ['Hands-on experience', 'React, Angular, Node.js, GraphQL, accessibility. Enough to challenge an estimate and untangle a blocker.'],
+        ['Career', 'IBM, from developer to tech lead (2014\u20132022) \u00b7 PGD, front-end developer to Experience Technology Architect (2022\u2013) \u00b7 Mozilla, Web Development Tech Manager (2024\u2013)'],
+        ['Personal projects', 'The Books Oracle (AI reading companion) and ServiVecino Acceso (condominium access), both end to end.'],
+        ['Education', 'Informatics Engineering, ULACIT']
+      ],
+      start: 'Read the adventure instead', contact: 'Talk to Simon on LinkedIn \u2197', close: 'Close'
+    },
     pickTool: '\u2190 pick one', studyHint: 'Click anything in the room.', studyCount: 'Discovered', studyAll: 'You know Simon\u2019s study by heart now.', close: 'Close satchel', title: 'The Many Paths of Simon Acosta Torres'
   },
   es: {
     coverSmall: 'Una aventura de carrera donde t\u00fa eliges',
     coverTitle: 'Los muchos caminos de Simon Acosta Torres',
-    coverText: 'L\u00edder de ingenier\u00eda, front-end developer de coraz\u00f3n y lector de demasiados libros. T\u00fa decides qu\u00e9 pasa despu\u00e9s.',
+    coverText: 'L\u00edder de ingenier\u00eda que ayuda a los equipos a entregar. M\u00e1s de 10 a\u00f1os construyendo productos web, hoy enfocado en Delivery Management y Scrum. T\u00fa decides qu\u00e9 pasa despu\u00e9s.',
     open: 'Abrir el libro',
     endpaper: 'Este libro pertenece a quien lo lea',
     satchel: 'Morral', satchelTitle: 'Tu morral',
@@ -66,6 +82,22 @@ export const UI = {
     allRead: '<strong>Le\u00edste todas las p\u00e1ginas.</strong> Eso es m\u00e1s atenci\u00f3n de la que recibe cualquier CV. Gracias.',
     secretHint: 'Tu morral est\u00e1 lleno. Algo detr\u00e1s del librero acaba de hacer clic.',
     footer: 'Hecho como un librojuego. Las teclas 1 a 4 eligen, Backspace regresa.',
+    facts: ['Abierto a roles de Delivery Manager y Scrum Master', 'Desarrollador + Scrum Master', 'M\u00e1s de 10 a\u00f1os construyendo para la web', 'Costa Rica, trabajo remoto'],
+    hurry: '\u00bfCon prisa? Lee la versi\u00f3n de 30 segundos',
+    tldr: 'Versi\u00f3n de 30 segundos',
+    summary: {
+      title: 'Simon en 30 segundos',
+      lead: 'Un l\u00edder de ingenier\u00eda que ayuda a los equipos a entregar. Despu\u00e9s de m\u00e1s de 10 a\u00f1os construyendo productos web para marcas globales, dej\u00f3 de escribir el c\u00f3digo para dirigir el proceso alrededor de \u00e9l.',
+      rows: [
+        ['Busca', 'Roles de Delivery Manager y Scrum Master, para ayudar a squads multidisciplinarios a entregar software de calidad de forma predecible.'],
+        ['Qu\u00e9 hace', 'Planificaci\u00f3n de sprints, refinamiento de backlog, dailies y retros, detectar riesgos temprano y mantener alineados a Producto e Ingenier\u00eda.'],
+        ['Experiencia pr\u00e1ctica', 'React, Angular, Node.js, GraphQL, accesibilidad. Lo suficiente para cuestionar una estimaci\u00f3n y destrabar un bloqueo.'],
+        ['Carrera', 'IBM, de desarrollador a l\u00edder t\u00e9cnico (2014\u20132022) \u00b7 PGD, de front-end developer a Experience Technology Architect (2022\u2013) \u00b7 Mozilla, Web Development Tech Manager (2024\u2013)'],
+        ['Proyectos personales', 'The Books Oracle (compa\u00f1ero de lectura con IA) y ServiVecino Acceso (acceso a condominios), ambos de punta a punta.'],
+        ['Educaci\u00f3n', 'Ingenier\u00eda Inform\u00e1tica, ULACIT']
+      ],
+      start: 'Mejor leer la aventura', contact: 'Hablar con Simon en LinkedIn \u2197', close: 'Cerrar'
+    },
     pickTool: '\u2190 elige una', studyHint: 'Dale clic a cualquier cosa del cuarto.', studyCount: 'Descubiertos', studyAll: 'Ya te sabes de memoria el estudio de Simon.', close: 'Cerrar morral', title: 'Los muchos caminos de Simon Acosta Torres'
   }
 };
@@ -80,7 +112,7 @@ export const ITEMS = {
   stack:   { g: '8', en: ['Eight IBM badges', 'Eight years, six roles, from wiki developer to tech lead.'], es: ['Ocho gafetes de IBM', 'Ocho a\u00f1os, seis roles, de wiki developer a l\u00edder t\u00e9cnico.'] },
   brush:   { g: 'A', en: ['Architect\u2019s brush', 'Complex designs turned into fast, accessible web apps.'], es: ['Pincel de arquitecto', 'Dise\u00f1os complejos convertidos en apps web r\u00e1pidas y accesibles.'] },
   oracle:  { g: 'O', en: ['The Oracle\u2019s bookmark', 'A reading companion built solo, with Claude inside.'], es: ['El separador del Or\u00e1culo', 'Un compa\u00f1ero de lectura hecho en solitario, con Claude adentro.'] },
-  key:     { g: 'K', en: ['Gate key', 'ServiVecino Acceso, running a real condominium.'], es: ['Llave del port\u00f3n', 'ServiVecino Acceso, funcionando en un condominio real.'] },
+  key:     { g: 'K', en: ['Gate key', 'ServiVecino Acceso, running at a real condominium.'], es: ['Llave del port\u00f3n', 'ServiVecino Acceso, funcionando en un condominio real.'] },
   quill:   { g: 'Q', en: ['A quill', 'For writing to Simon. Use it.'], es: ['Una pluma', 'Para escribirle a Simon. \u00dasala.'] }
 };
 
@@ -123,6 +155,26 @@ export const STUDY = [
   { id: 'dragon', kind: 'dragon',
     en: ['A small dragon', 'For Robin Hobb\u2019s books, especially the ones with dragons. Handle with care, it bites.'],
     es: ['Un dragoncito', 'Por los libros de Robin Hobb, sobre todo los de dragones. Cuidado, muerde.'] },
+  { id: 'd20', kind: 'd20',
+    en: ['A d20 behind the DM screen', 'Dungeons & Dragons, from behind the screen: Simon is a Dungeon Master. He builds the world and the players decide what happens. Click again to roll.'],
+    es: ['Un d20 detr\u00e1s de la pantalla del DM', 'Dungeons & Dragons, desde detr\u00e1s de la pantalla: Simon es Dungeon Master. \u00c9l arma el mundo y los jugadores deciden qu\u00e9 pasa. Dale clic otra vez para tirar.'],
+    roll: { en: 'You rolled', es: 'Sacaste' },
+    crit: {
+      fail: { en: 'Oh no, you rolled a crit failure! Something bad might happen.', es: '\u00a1Oh no, sacaste una pifia cr\u00edtica! Algo malo podr\u00eda pasar.' },
+      win: { en: 'YES, you rolled a crit success! Your day is going to be 20% more awesome.', es: '\u00a1S\u00cd, sacaste un cr\u00edtico! Tu d\u00eda va a ser un 20% m\u00e1s incre\u00edble.' }
+    } },
+  { id: 'mtg', kind: 'mtg',
+    en: ['Magic cards and a deck box', 'Magic: The Gathering, with Garnet, Vivi and Astarion in hand. Building a deck is a lot like building a team: every card needs a role, and the whole thing has to work together.'],
+    es: ['Cartas de Magic y una caja de deck', 'Magic: The Gathering, con Garnet, Vivi y Astarion en la mano. Armar un deck se parece mucho a armar un equipo: cada carta necesita un rol y todo tiene que funcionar junto.'] },
+  { id: 'xfiles', kind: 'poster',
+    en: ['A UFO poster', 'I want to believe. UFOs, The X-Files and late-night mysteries: the truth is out there. Stay in this room a while and keep an eye on the window.'],
+    es: ['Un p\u00f3ster de ovnis', 'I want to believe. Ovnis, The X-Files y misterios de madrugada: la verdad est\u00e1 ah\u00ed afuera. Qu\u00e9date un rato en este cuarto y no le quites el ojo a la ventana.'] },
+  { id: 'baby', kind: 'baby',
+    en: ['A baby\u2019s stacking rings', 'The newest and most important role: dad. Simon loves his baby, and the toys end up everywhere, even on the bookshelf.'],
+    es: ['Los aros de un beb\u00e9', 'El rol m\u00e1s nuevo y m\u00e1s importante: pap\u00e1. Simon ama a su beb\u00e9, y los juguetes terminan en todas partes, hasta en el librero.'] },
+  { id: 'coffee', kind: 'coffee',
+    en: ['A steaming cup of coffee', 'Simon drinks three or four cups a day, so there is always one within reach. This one is still hot.'],
+    es: ['Una taza de caf\u00e9 humeante', 'Simon se toma tres o cuatro tazas al d\u00eda, as\u00ed que siempre hay una a mano. Esta todav\u00eda est\u00e1 caliente.'] },
   { id: 'gamebook', kind: 'gamebook',
     en: ['A battered gamebook', 'Choose-your-own-adventure stories, where the reader decides. This whole site started here.'],
     es: ['Un librojuego gastado', 'Historias de elige tu propia aventura, donde el lector decide. Todo este sitio empez\u00f3 aqu\u00ed.'] },
@@ -136,12 +188,12 @@ export const PAGES = {
     en: { ch: 'Chapter 1', t: 'The desk at the edge of the map', lede: 'Every story starts somewhere. This one starts at a desk covered in sticky notes.',
       body: `<p>You push open a door and find a small room lit by two monitors. A man looks up from a sprint board and smiles.</p>
 <p class="q">\u201cAh, a visitor. I\u2019m Simon. I spent 10+ years building web products for global brands. These days I\u2019ve moved from writing the code to running the process around it, so the code actually ships.\u201d</p>
-<p>Behind him are four doors, each with a hand-written label.</p>`,
+<p>Behind him there is a single door, with a hand-written label: \u201cafter hours\u201d.</p>`,
       c: ['Ask what he does today', 'Ask how a support agent became an engineering leader', 'Try the door marked \u201cafter hours\u201d', 'Leave a note and slip out'] },
     es: { ch: 'Cap\u00edtulo 1', t: 'El escritorio al borde del mapa', lede: 'Toda historia empieza en alg\u00fan lugar. Esta empieza en un escritorio lleno de post-its.',
       body: `<p>Empujas una puerta y encuentras un cuarto peque\u00f1o iluminado por dos monitores. Un hombre levanta la vista de un sprint board y sonr\u00ede.</p>
-<p class="q">\u201cAh, una visita. Soy Simon. Pas\u00e9 m\u00e1s de 10 a\u00f1os construyendo productos web para marcas globales. Hoy pas\u00e9 de escribir el c\u00f3digo a dirigir el proceso alrededor de \u00e9l, para que ese c\u00f3digo de verdad salga.\u201d</p>
-<p>Detr\u00e1s de \u00e9l hay cuatro puertas, cada una con una etiqueta escrita a mano.</p>`,
+<p class="q">\u201cAh, una visita. Soy Simon. Pas\u00e9 m\u00e1s de 10 a\u00f1os construyendo productos web para marcas globales. Hoy dej\u00e9 de escribir el c\u00f3digo para dirigir el proceso alrededor de \u00e9l, para que ese c\u00f3digo de verdad salga.\u201d</p>
+<p>Detr\u00e1s de \u00e9l hay una sola puerta, con una etiqueta escrita a mano: \u201cdespu\u00e9s de horas\u201d.</p>`,
       c: ['Preguntarle a qu\u00e9 se dedica hoy', 'Preguntar c\u00f3mo un agente de soporte termin\u00f3 liderando ingenier\u00eda', 'Probar la puerta que dice \u201cdespu\u00e9s de horas\u201d', 'Dejar una nota y salir sin hacer ruido'] } },
 
   now: { art: 'twin', item: 'twin', go: ['delivery', 'toolkit', 'origins'],
