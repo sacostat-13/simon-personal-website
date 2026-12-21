@@ -6,7 +6,7 @@ Visitors open the cover, turn pages and pick choices to explore Simon's skills, 
 
 ## Stack
 
-- React + Vite
+- React + Vite, Three.js for the secret study
 - SCSS
 - Deployed on Netlify (`netlify.toml`)
 
@@ -23,7 +23,9 @@ npm run build    # production build in dist/
 - `src/content.js`: every word on the site in `en` and `es`, the chapters and their choices, the satchel items and the objects in the secret study. Edit text here.
 - `src/App.jsx`: the book (cover, page turns, hash routing, satchel, toasts, language switch).
 - `src/components/Page.jsx`: what goes on the left and right page.
-- `src/components/Widgets.jsx`: the delivery ring, the toolbelt chips and the secret study.
+- `src/components/Widgets.jsx`: the delivery ring and the toolbelt chips.
+- `src/components/Leaf.jsx`: the curling page turn.
+- `src/components/Study3D.jsx`: the secret study, a Three.js room that spans both pages (loaded only when opened).
 - `src/art.js`: drawings for the study objects and the cover.
 - `src/styles/main.scss`: all styles.
 
