@@ -29,7 +29,7 @@ npm run build    # production build in dist/
 - `src/art.js`: drawings for the study objects and the cover.
 - `src/styles/main.scss`: all styles.
 
-Each chapter has its own link (`#begin`, `#now`, `#delivery`, `#toolkit`, `#origins`, `#ibm`, `#pgd`, `#projects`, `#oracle`, `#servi`, `#contact`, and the secret `#nook`). Reading progress is kept in the visitor's browser (localStorage).
+Each chapter has its own link (`#begin`, `#now`, `#delivery`, `#dev`, `#toolkit`, `#origins`, `#ibm`, `#pgd`, `#projects`, `#oracle`, `#servi`, `#contact`, and the secret `#nook`). Reading progress is kept in the visitor's browser (localStorage).
 
 ## Deploy on Netlify
 

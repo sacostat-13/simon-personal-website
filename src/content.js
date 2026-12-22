@@ -7,6 +7,7 @@ const S = 'fill="none" stroke="#1d1838" stroke-width="3" stroke-linecap="round" 
 export const ART = {
   desk: `<svg viewBox="0 0 320 200"><g ${S}><rect x="40" y="40" width="90" height="62" rx="6" fill="#efece4"/><rect x="140" y="30" width="110" height="72" rx="6" fill="#efece4"/><path d="M85 102v14M195 102v14M20 124h280M40 124v60M280 124v60"/><g stroke="#5b43d6"><path d="M152 46h40M152 58h70M152 70h55M152 82h30"/></g><path d="M54 56h30M54 68h50M54 80h20" stroke="#ff5a6e"/></g><rect x="258" y="42" width="26" height="24" rx="3" fill="#ffcf4d" transform="rotate(6 271 54)"/><rect x="266" y="74" width="26" height="24" rx="3" fill="#ff5a6e" transform="rotate(-5 279 86)"/><rect x="12" y="60" width="24" height="22" rx="3" fill="#5b43d6" transform="rotate(-8 24 71)"/><circle cx="230" cy="112" r="9" fill="#ff5a6e"/></svg>`,
   twin: `<svg viewBox="0 0 320 200"><g ${S}><rect x="24" y="40" width="130" height="100" rx="10" fill="#efece4"/><path d="M24 62h130"/><path d="M70 86l-16 16 16 16M108 86l16 16-16 16M96 82l-14 40" stroke="#5b43d6"/><circle cx="240" cy="90" r="50" fill="#efece4"/><path d="M240 50a40 40 0 1 1-38 28" stroke="#ff5a6e"/><path d="M196 66l6 12 12-6" stroke="#ff5a6e"/></g><circle cx="38" cy="51" r="4" fill="#ff5a6e"/><circle cx="50" cy="51" r="4" fill="#ffcf4d"/><path d="M160 170h0" /><path d="M150 168q10-14 20 0" fill="none" stroke="#1d1838" stroke-width="3" stroke-linecap="round"/><circle cx="160" cy="150" r="9" fill="#ffcf4d" stroke="#1d1838" stroke-width="3"/><path d="M89 140v20h62M240 140v20h-70" fill="none" stroke="#1d1838" stroke-width="2.5" stroke-dasharray="4 6" stroke-linecap="round"/></svg>`,
+  code: `<svg viewBox="0 0 320 200"><g ${S}><rect x="50" y="26" width="220" height="136" rx="10" fill="#efece4"/><path d="M50 50h220M96 50v112"/><path d="M64 68h18M64 84h14M64 100h18M64 116h12"/><path d="M112 70h44M128 88h70M128 106h38M112 142h30" stroke="#5b43d6"/><path d="M168 70h36M180 106h54" stroke="#ff5a6e"/><path d="M128 124h56" stroke="#ffcf4d"/><path d="M196 116v16"/><path d="M30 180h260"/></g><circle cx="64" cy="38" r="4" fill="#ff5a6e"/><circle cx="77" cy="38" r="4" fill="#ffcf4d"/><circle cx="90" cy="38" r="4" fill="#5b43d6"/></svg>`,
   tools: `<svg viewBox="0 0 320 200"><g ${S}><path d="M30 120h260v44H30z" fill="#efece4"/><path d="M60 120V90l20-20 20 20v30" fill="#ffcf4d"/><path d="M140 120V60" stroke-width="8" stroke="#5b43d6"/><circle cx="140" cy="52" r="14" fill="#fff"/><path d="M190 120l30-70 30 70" fill="#ff5a6e"/><path d="M60 142h40M140 142h60M230 142h30"/></g></svg>`,
   chat: `<svg viewBox="0 0 320 200"><g ${S}><path d="M30 40h150a14 14 0 0 1 14 14v50a14 14 0 0 1-14 14H80l-30 26v-26H30a14 14 0 0 1-14-14V54a14 14 0 0 1 14-14z" fill="#efece4"/><path d="M140 96h140a14 14 0 0 1 14 14v40a14 14 0 0 1-14 14h-14v22l-26-22H140a14 14 0 0 1-14-14v-40a14 14 0 0 1 14-14z" fill="#5b43d6"/><path d="M40 66h110M40 86h70"/><path d="M150 120h110M150 140h60" stroke="#fff"/></g><circle cx="276" cy="40" r="10" fill="#ff5a6e"/></svg>`,
   tower: `<svg viewBox="0 0 320 200"><g ${S}>${[0,1,2,3,4,5,6,7].map(i => `<rect x="${40+i*30}" y="${170-(i+1)*17}" width="22" height="${(i+1)*17}" rx="3" fill="${['#5b43d6','#efece4','#ffcf4d'][i%3]}"/>`).join('')}<path d="M24 172h272"/></g><text x="40" y="190" font-family="Literata,serif" font-size="13" fill="#5b5578">2014</text><text x="246" y="190" font-family="Literata,serif" font-size="13" fill="#5b5578">2022</text></svg>`,
@@ -209,17 +210,17 @@ export const PAGES = {
 <p>Detr\u00e1s de \u00e9l hay una sola puerta, con una etiqueta escrita a mano: \u201cdespu\u00e9s de horas\u201d.</p>`,
       c: ['Preguntarle a qu\u00e9 se dedica hoy', 'Preguntar c\u00f3mo un agente de soporte termin\u00f3 liderando ingenier\u00eda', 'Probar la puerta que dice \u201cdespu\u00e9s de horas\u201d', 'Dejar una nota y salir sin hacer ruido'] } },
 
-  now: { art: 'twin', item: 'twin', go: ['delivery', 'toolkit', 'origins'],
+  now: { art: 'twin', item: 'twin', go: ['delivery', 'dev', 'toolkit', 'origins'],
     en: { ch: 'Chapter 2', t: 'Two crafts, one person', lede: 'At work he speaks two languages: code and process.',
       body: roles([['&lt;/&gt;', 'The developer', '10+ years hands-on with React, Angular and Node.js. Turns complex designs into fast, accessible web apps, reviews architecture and keeps code maintainable.'],
                    ['\u21bb', 'The Scrum Master', 'Plans sprints, refines backlogs, facilitates stand-ups and retros, surfaces risks early and keeps Product and Engineering aligned.']]) +
         `<p>Most leaders pick one side and stick with it for years; Simon can flexibly jump from one to the other. Because he knows the code, he can challenge an estimate, untangle a blocker, and translate between stakeholders and developers.</p>`,
-      c: ['\u201cWhat does running the process actually mean?\u201d', 'Peek at the tools he still carries', '\u201cHow did you end up here?\u201d'] },
+      c: ['\u201cWhat does running the process actually mean?\u201d', '\u201cAnd what have you built as a developer?\u201d', 'Peek at the tools he still carries', '\u201cHow did you end up here?\u201d'] },
     es: { ch: 'Cap\u00edtulo 2', t: 'Dos oficios, una sola persona', lede: 'En el trabajo habla dos idiomas: c\u00f3digo y proceso.',
       body: roles([['&lt;/&gt;', 'El desarrollador', 'M\u00e1s de 10 a\u00f1os con las manos en React, Angular y Node.js. Convierte dise\u00f1os complejos en apps web r\u00e1pidas y accesibles, revisa arquitectura y mantiene el c\u00f3digo sano.'],
                    ['\u21bb', 'El Scrum Master', 'Planifica sprints, refina backlogs, facilita dailies y retros, detecta riesgos temprano y mantiene alineados a Producto e Ingenier\u00eda.']]) +
         `<p>La mayor\u00eda de los l\u00edderes elige un lado y se queda ah\u00ed por a\u00f1os; Simon puede pasar con flexibilidad de uno al otro. Como conoce el c\u00f3digo, puede cuestionar una estimaci\u00f3n, destrabar un bloqueo y traducir entre stakeholders y desarrolladores.</p>`,
-      c: ['\u201c\u00bfQu\u00e9 significa realmente dirigir el proceso?\u201d', 'Echar un vistazo a las herramientas que todav\u00eda carga', '\u201c\u00bfC\u00f3mo llegaste hasta aqu\u00ed?\u201d'] } },
+      c: ['\u201c\u00bfQu\u00e9 significa realmente dirigir el proceso?\u201d', '\u201c\u00bfY qu\u00e9 has construido como desarrollador?\u201d', 'Echar un vistazo a las herramientas que todav\u00eda carga', '\u201c\u00bfC\u00f3mo llegaste hasta aqu\u00ed?\u201d'] } },
 
   delivery: { art: null, item: 'compass', go: ['toolkit', 'projects', 'contact'],
     en: { ch: 'Chapter 3', t: 'The ritual that keeps teams shipping', lede: 'He draws a circle on the whiteboard. It keeps turning.',
@@ -233,44 +234,60 @@ export const PAGES = {
 <p>Est\u00e1 creciendo hacia roles de <strong>Delivery Management y Scrum Master</strong>, ayudando a squads multidisciplinarios a entregar software de calidad de forma predecible y a mejorar c\u00f3mo trabajan.</p>`,
       c: ['Ver las herramientas detr\u00e1s del proceso', 'Abrir la puerta de despu\u00e9s de horas', 'Decirle que tu equipo necesita esto'] } },
 
+  dev: { art: 'code', go: ['toolkit', 'projects', 'delivery'],
+    en: { ch: 'Chapter 4', t: 'The one who writes the code', lede: 'He turns one of the monitors around. It\u2019s full of code.',
+      body: `<p class="q">\u201cBefore I ran the process, I was the one opening the pull requests.\u201d</p>` +
+        roles([['UI', 'Front end', 'Interactive, accessible courses at IBM, then web apps for global brands at PGD. React, Angular, GraphQL, HTML and CSS.'],
+               ['API', 'Back end', 'Python, Django, Node.js, APIs and databases behind media-rich sites at IBM.'],
+               ['Lead', 'Tech lead', 'Technical lead on complex multi-platform systems at IBM, then lead of the front-end team at PGD.'],
+               ['Solo', 'His own products', 'The Books Oracle and ServiVecino Acceso: product, design and code, with AI as a working partner.']]),
+      c: ['See every tool he works with', 'Open the after-hours door and see his own products', '\u201cAnd how do you run the process?\u201d'] },
+    es: { ch: 'Cap\u00edtulo 4', t: 'El que escribe el c\u00f3digo', lede: 'Gira uno de los monitores hacia ti. Est\u00e1 lleno de c\u00f3digo.',
+      body: `<p class="q">\u201cAntes de dirigir el proceso, yo era el que abr\u00eda los pull requests.\u201d</p>` +
+        roles([['UI', 'Front end', 'Cursos interactivos y accesibles en IBM, y despu\u00e9s apps web para marcas globales en PGD. React, Angular, GraphQL, HTML y CSS.'],
+               ['API', 'Back end', 'Python, Django, Node.js, APIs y bases de datos detr\u00e1s de sitios llenos de media en IBM.'],
+               ['Lead', 'L\u00edder t\u00e9cnico', 'L\u00edder t\u00e9cnico de sistemas complejos multiplataforma en IBM, y despu\u00e9s l\u00edder del equipo front-end en PGD.'],
+               ['Solo', 'Sus propios productos', 'The Books Oracle y ServiVecino Acceso: producto, dise\u00f1o y c\u00f3digo, con la IA como compa\u00f1era de trabajo.']]),
+      c: ['Ver todas las herramientas con las que trabaja', 'Abrir la puerta de despu\u00e9s de horas y ver sus productos', '\u201c\u00bfY c\u00f3mo diriges el proceso?\u201d'] } },
+
   toolkit: { art: 'tools', item: 'belt', go: ['projects', 'origins', 'contact'],
-    en: { ch: 'Chapter 4', t: 'The toolbelt', lede: 'He no longer writes code all day. He never stopped knowing how.',
-      body: `<p>Tap a tool to see where it was earned.</p>`, chips: [['React', 'Client work at PGD and Mozilla, and both side projects.'], ['Angular / AngularJS', 'Years of complex multi-platform apps at IBM.'], ['Node.js', 'Back-end support since the IBM Next Generation Web days.'], ['GraphQL', 'Data layers for brand experiences at PGD.'], ['HTML5 &amp; CSS3 / SCSS', 'From animated wiki buttons in 2014 to design systems today.'], ['Python &amp; Django', 'Full-stack support at IBM.'], ['Accessibility', 'Interactive courses and assessments at IBM, and every build since.'], ['Supabase', 'The Books Oracle\u2019s database and auth.'], ['Netlify', 'Functions, Identity, Database and Blobs power ServiVecino.'], ['Claude API', 'The recommendation brain of The Books Oracle.'], ['Scrum &amp; Agile', 'Every team he\u2019s led.']],
+    en: { ch: 'Chapter 5', t: 'The toolbelt', lede: 'He no longer writes code all day. He never stopped knowing how.',
+      body: `<p>Tap a tool to see where it was earned.</p>`, chips: [['React', 'Client work at PGD and Mozilla, and both side projects.'], ['Angular / AngularJS', 'Years of complex multi-platform apps at IBM.'], ['Node.js', 'Back-end support since the IBM Next Generation Web days.'], ['GraphQL', 'Data layers for brand experiences at PGD.'], ['HTML5 &amp; CSS3 / SCSS', 'From animated wiki buttons in 2014 to design systems today.'], ['Python &amp; Django', 'Full-stack support at IBM.'], ['Accessibility', 'Interactive courses and assessments at IBM, and every build since.'], ['Supabase', 'The Books Oracle\u2019s database and auth.'], ['Netlify', 'Functions, Identity, Database and Blobs power ServiVecino.'], ['Claude API', 'The recommendation brain of The Books Oracle.'], ['Scrum &amp; Agile', 'Every team he\u2019s led.'], ['Jira', 'Where sprints get planned, backlogs get refined and blockers become visible.'], ['Airtable', 'For organizing the plans and information that don\u2019t fit on a sprint board.']],
       c: ['See them in action after hours', 'Go back to where it all started', '\u201cLet\u2019s work together\u201d'] },
-    es: { ch: 'Cap\u00edtulo 4', t: 'El cintur\u00f3n de herramientas', lede: 'Ya no escribe c\u00f3digo todo el d\u00eda. Nunca dej\u00f3 de saber c\u00f3mo.',
-      body: `<p>Toca una herramienta para ver d\u00f3nde la aprendi\u00f3.</p>`, chips: [['React', 'Proyectos de clientes en PGD y Mozilla, y sus dos proyectos personales.'], ['Angular / AngularJS', 'A\u00f1os de apps complejas multiplataforma en IBM.'], ['Node.js', 'Soporte back-end desde sus d\u00edas de Next Generation Web en IBM.'], ['GraphQL', 'Capas de datos para experiencias de marca en PGD.'], ['HTML5 &amp; CSS3 / SCSS', 'De botones animados para una wiki en 2014 a design systems hoy.'], ['Python &amp; Django', 'Soporte full-stack en IBM.'], ['Accesibilidad', 'Cursos interactivos y evaluaciones en IBM, y cada proyecto desde entonces.'], ['Supabase', 'Base de datos y autenticaci\u00f3n de The Books Oracle.'], ['Netlify', 'Functions, Identity, Database y Blobs mueven ServiVecino.'], ['Claude API', 'El cerebro de recomendaciones de The Books Oracle.'], ['Scrum &amp; Agile', 'Cada equipo que ha liderado.']],
+    es: { ch: 'Cap\u00edtulo 5', t: 'El cintur\u00f3n de herramientas', lede: 'Ya no escribe c\u00f3digo todo el d\u00eda. Nunca dej\u00f3 de saber c\u00f3mo.',
+      body: `<p>Toca una herramienta para ver d\u00f3nde la aprendi\u00f3.</p>`, chips: [['React', 'Proyectos de clientes en PGD y Mozilla, y sus dos proyectos personales.'], ['Angular / AngularJS', 'A\u00f1os de apps complejas multiplataforma en IBM.'], ['Node.js', 'Soporte back-end desde sus d\u00edas de Next Generation Web en IBM.'], ['GraphQL', 'Capas de datos para experiencias de marca en PGD.'], ['HTML5 &amp; CSS3 / SCSS', 'De botones animados para una wiki en 2014 a design systems hoy.'], ['Python &amp; Django', 'Soporte full-stack en IBM.'], ['Accesibilidad', 'Cursos interactivos y evaluaciones en IBM, y cada proyecto desde entonces.'], ['Supabase', 'Base de datos y autenticaci\u00f3n de The Books Oracle.'], ['Netlify', 'Functions, Identity, Database y Blobs mueven ServiVecino.'], ['Claude API', 'El cerebro de recomendaciones de The Books Oracle.'], ['Scrum &amp; Agile', 'Cada equipo que ha liderado.'], ['Jira', 'Donde se planifican los sprints, se refina el backlog y los bloqueos quedan a la vista.'], ['Airtable', 'Para organizar los planes y la informaci\u00f3n que no caben en un sprint board.']],
       c: ['Verlas en acci\u00f3n despu\u00e9s de horas', 'Volver a donde todo empez\u00f3', '\u201cTrabajemos juntos\u201d'] } },
 
   origins: { art: 'chat', item: 'headset', item2: 'diploma', go: ['ibm', 'now'],
-    en: { ch: 'Chapter 5', t: 'The voice in the chat window', lede: 'Long before sprint boards, there was a headset and a queue of customers.',
+    en: { ch: 'Chapter 6', t: 'The voice in the chat window', lede: 'Long before sprint boards, there was a headset and a queue of customers.',
       body: tl([['2005\u201306', 'Chat &amp; email support \u00b7 Stream Global Services', 30], ['2010\u201313', 'Chat customer service &amp; tech support \u00b7 Convergys', 60], ['2011\u201318', 'Informatics Engineering \u00b7 ULACIT', 100]]) +
         `<p>Years of explaining technology to people who just wanted it to work turned out to be perfect training. Today that same skill has a fancier name: <strong>translating between stakeholders and developers</strong>.</p>
 <p>At night, he studied engineering. In 2014, a door opened at IBM.</p>`,
       c: ['Walk through the IBM door, 2014', 'Skip ahead to the present'] },
-    es: { ch: 'Cap\u00edtulo 5', t: 'La voz en la ventana de chat', lede: 'Mucho antes de los sprint boards, hubo unos aud\u00edfonos y una fila de clientes.',
+    es: { ch: 'Cap\u00edtulo 6', t: 'La voz en la ventana de chat', lede: 'Mucho antes de los sprint boards, hubo unos aud\u00edfonos y una fila de clientes.',
       body: tl([['2005\u201306', 'Soporte por chat y email \u00b7 Stream Global Services', 30], ['2010\u201313', 'Servicio al cliente y soporte t\u00e9cnico \u00b7 Convergys', 60], ['2011\u201318', 'Ingenier\u00eda Inform\u00e1tica \u00b7 ULACIT', 100]]) +
         `<p>A\u00f1os explicando tecnolog\u00eda a personas que solo quer\u00edan que funcionara resultaron ser el entrenamiento perfecto. Hoy esa misma habilidad tiene un nombre m\u00e1s elegante: <strong>traducir entre stakeholders y desarrolladores</strong>.</p>
 <p>De noche estudiaba ingenier\u00eda. En 2014 se abri\u00f3 una puerta en IBM.</p>`,
       c: ['Cruzar la puerta de IBM, 2014', 'Saltar al presente'] } },
 
   ibm: { art: 'tower', item: 'stack', go: ['pgd', 'now'],
-    en: { ch: 'Chapter 6', t: 'Eight years, six roles', lede: 'At IBM Costa Rica he climbed one block at a time.',
+    en: { ch: 'Chapter 7', t: 'Eight years, six roles', lede: 'At IBM Costa Rica he climbed one block at a time.',
       body: tl([['2014', 'Harvesting Specialist', 12], ['2014', 'L&amp;K Global Wiki Developer', 24], ['2015', 'L&amp;K Global Wiki Consultant', 38], ['2016', 'User Interface Developer', 52], ['2017', 'Next Generation Web Developer', 74], ['2020\u201322', 'Application Developer &amp; tech lead', 100]]) +
         `<p>Animated HTML5 galleries for IBM Connections. Redesigns of high-exposure pages, and design point of contact for the Global LAP event in New York. Accessible interactive courses and assessments. Media-rich, responsive front-ends with Python, Django and Node.js behind them. And finally, technical lead on complex multi-platform systems.</p>`,
       c: ['Follow him to the next chapter, 2022', 'Jump to what he does today'] },
-    es: { ch: 'Cap\u00edtulo 6', t: 'Ocho a\u00f1os, seis roles', lede: 'En IBM Costa Rica subi\u00f3 un bloque a la vez.',
+    es: { ch: 'Cap\u00edtulo 7', t: 'Ocho a\u00f1os, seis roles', lede: 'En IBM Costa Rica subi\u00f3 un bloque a la vez.',
       body: tl([['2014', 'Harvesting Specialist', 12], ['2014', 'L&amp;K Global Wiki Developer', 24], ['2015', 'L&amp;K Global Wiki Consultant', 38], ['2016', 'User Interface Developer', 52], ['2017', 'Next Generation Web Developer', 74], ['2020\u201322', 'Application Developer y l\u00edder t\u00e9cnico', 100]]) +
         `<p>Galer\u00edas animadas en HTML5 para IBM Connections. Redise\u00f1os de p\u00e1ginas de alta exposici\u00f3n y punto de contacto de dise\u00f1o para el evento Global LAP en Nueva York. Cursos interactivos y evaluaciones accesibles. Front-ends responsivos y llenos de media, con Python, Django y Node.js detr\u00e1s. Y al final, l\u00edder t\u00e9cnico en sistemas complejos multiplataforma.</p>`,
       c: ['Seguirlo al siguiente cap\u00edtulo, 2022', 'Saltar a lo que hace hoy'] } },
 
   pgd: { art: 'globe', item: 'brush', go: ['now', 'delivery'],
-    en: { ch: 'Chapter 7', t: 'Building for global brands', lede: 'Same craft, bigger canvas.',
+    en: { ch: 'Chapter 8', t: 'Building for global brands', lede: 'Same craft, bigger canvas.',
       body: roles([['2022', 'Senior Front End Developer \u00b7 PGD', 'Owned design, interface and code for web apps, wrote the estimates, and led on HTML5, CSS, JavaScript, GraphQL and CMS work.'],
                    ['2024', 'Web Development Tech Manager \u00b7 Mozilla', 'Leads the engineering team delivering web experiences that engage Mozilla\u2019s movement, guiding technical decisions and balancing code quality with continuous delivery.'],
                    ['2024', 'Experience Technology Architect \u00b7 PGD', 'Leads the front-end team, turning complex designs into performant apps and setting the bar for best practices and accessibility.']]) +
         `<p>Somewhere along the way he noticed the best part of the day wasn\u2019t the code he wrote. It was the moment the whole team shipped.</p>`,
       c: ['Arrive in the present', 'See how he runs a team now'] },
-    es: { ch: 'Cap\u00edtulo 7', t: 'Construyendo para marcas globales', lede: 'El mismo oficio, un lienzo m\u00e1s grande.',
+    es: { ch: 'Cap\u00edtulo 8', t: 'Construyendo para marcas globales', lede: 'El mismo oficio, un lienzo m\u00e1s grande.',
       body: roles([['2022', 'Senior Front End Developer \u00b7 PGD', 'Due\u00f1o del dise\u00f1o, la interfaz y el c\u00f3digo de apps web, hac\u00eda las estimaciones y lideraba el trabajo en HTML5, CSS, JavaScript, GraphQL y CMS.'],
                    ['2024', 'Web Development Tech Manager \u00b7 Mozilla', 'Lidera el equipo de ingenier\u00eda que entrega experiencias web para la comunidad de Mozilla, guiando decisiones t\u00e9cnicas y balanceando calidad de c\u00f3digo con entrega continua.'],
                    ['2024', 'Experience Technology Architect \u00b7 PGD', 'Lidera el equipo front-end, convirtiendo dise\u00f1os complejos en apps r\u00e1pidas y marcando el est\u00e1ndar en buenas pr\u00e1cticas y accesibilidad.']]) +
@@ -278,11 +295,11 @@ export const PAGES = {
       c: ['Llegar al presente', 'Ver c\u00f3mo dirige un equipo hoy'] } },
 
   projects: { art: 'moon', go: ['oracle', 'servi', 'contact'],
-    en: { ch: 'Chapter 8', t: 'After hours', lede: 'When the laptop closes for work, it opens again for these.',
+    en: { ch: 'Chapter 9', t: 'After hours', lede: 'When the laptop closes for work, it opens again for these.',
       body: `<p>Behind the door are two side quests. Both are real, live, and built end to end by Simon, product decisions included.</p>
 <p>Both lean on AI as a working partner, in the product and in how they get built. It\u2019s how one person with a day job ships things that usually take a team.</p>`,
       c: ['Open the glowing book: The Books Oracle', 'Take the gate key: ServiVecino Acceso', 'Head for the exit'] },
-    es: { ch: 'Cap\u00edtulo 8', t: 'Despu\u00e9s de horas', lede: 'Cuando la laptop se cierra por trabajo, se vuelve a abrir para esto.',
+    es: { ch: 'Cap\u00edtulo 9', t: 'Despu\u00e9s de horas', lede: 'Cuando la laptop se cierra por trabajo, se vuelve a abrir para esto.',
       body: `<p>Detr\u00e1s de la puerta hay dos misiones secundarias. Ambas son reales, est\u00e1n en vivo y Simon las construy\u00f3 de punta a punta, decisiones de producto incluidas.</p>
 <p>Ambas usan la IA como compa\u00f1era de trabajo, en el producto y en c\u00f3mo se construyen. As\u00ed una sola persona con trabajo de d\u00eda entrega cosas que normalmente necesitan un equipo.</p>`,
       c: ['Abrir el libro que brilla: The Books Oracle', 'Tomar la llave del port\u00f3n: ServiVecino Acceso', 'Ir hacia la salida'] } },
@@ -324,4 +341,4 @@ export const PAGES = {
       c: ['Volver a la \u00faltima p\u00e1gina'] } }
 };
 
-export const ORDER = ['begin', 'now', 'delivery', 'toolkit', 'origins', 'ibm', 'pgd', 'projects', 'oracle', 'servi', 'contact'];
+export const ORDER = ['begin', 'now', 'delivery', 'dev', 'toolkit', 'origins', 'ibm', 'pgd', 'projects', 'oracle', 'servi', 'contact'];
