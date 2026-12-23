@@ -439,6 +439,7 @@ function buildRoom(scene, renderer) {
   const dieGeo = new THREE.IcosahedronGeometry(.05, 0); disposables.push(dieGeo);
   const die = new THREE.Mesh(dieGeo, std({ color: '#c1121f', roughness: .25, metalness: .1, flatShading: true })); die.castShadow = true; d20.add(die);
   const edges = new THREE.LineSegments(new THREE.EdgesGeometry(dieGeo), new THREE.LineBasicMaterial({ color: '#e9c46a' }));
+  edges.raycast = () => {}; // lines are hit from 1 unit away by default, which stole clicks from half the room
   disposables.push(edges.geometry, edges.material); d20.add(edges);
   tag(dnd, 'd20'); dnd.userData.die = d20;
 
